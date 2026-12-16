@@ -5,7 +5,7 @@
         <span class="eyebrow">01 / Proyectos seleccionados</span>
         <h2>Ideas que toman forma.</h2>
       </div>
-      <p>Una selección de mi trabajo, con mi proyecto principal y otros desarrollos personales.</p>
+      <p>Una selección de mi trabajo, con mi proyecto principal y otros desarrollos personales y académicos.</p>
     </div>
 
     @for (project of featuredProjects; track project.detailUrl) {
@@ -45,12 +45,19 @@
         @for (project of otherProjects; track project.detailUrl) {
           <article
             class="project-card secondary-project"
+            [class.secondary-project--preciatlas]="project.visual === 'preciatlas'"
             [class.secondary-project--gt7]="project.visual === 'gt7'"
             [class.secondary-project--private]="project.visual === 'private'"
           >
             <div class="project-body">
               <span class="status">{{ project.status }}</span>
               <h3>{{ project.title }}</h3>
+              @if (project.origin) {
+                <span class="project-origin">{{ project.origin }}</span>
+              }
+              @if (project.tagline) {
+                <p class="project-tagline">{{ project.tagline }}</p>
+              }
               <p>{{ project.description }}</p>
 
               @if (project.technologies.length) {
@@ -94,6 +101,27 @@
                 <div class="visual-command">
                   <span>&gt; /daily</span>
                   <span>AUTOMATION · DISCORD</span>
+                </div>
+              </div>
+            } @else if (project.visual === 'preciatlas') {
+              <div class="secondary-project-visual preciatlas-visual" aria-hidden="true">
+                <div class="visual-topline">
+                  <span>PRECIATLAS / CONCEPTO</span>
+                </div>
+
+                <div class="price-visual-heading">
+                  <span class="price-search-icon"></span>
+                  <span>Comparador de precios</span>
+                </div>
+
+                <div class="price-visual-list">
+                  <div><span>Videojuegos</span><i></i><i></i></div>
+                  <div><span>Componentes</span><i></i><i></i></div>
+                </div>
+
+                <div class="visual-command">
+                  <span>Historial de precios</span>
+                  <span>Comparación · Ofertas</span>
                 </div>
               </div>
             } @else if (project.visual === 'private') {

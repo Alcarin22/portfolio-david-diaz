@@ -5,6 +5,7 @@
   class="detail"
   [class.detail--workshop]="workshopProject"
   [class.detail--gt7]="gt7Project"
+  [class.detail--preciatlas]="preciatlasProject"
   [class.detail--private]="privateProject"
 >
   <div class="container">
@@ -73,6 +74,78 @@
             Ver repositorio en GitHub ↗
           </a>
           <a class="text-link" routerLink="/" fragment="contacto">Hablemos del proyecto ↗</a>
+        </div>
+      </div>
+    } @else if (preciatlasProject) {
+      <span class="eyebrow" style="margin-top: 40px">Proyecto final · CFGS DAW · En desarrollo</span>
+      <h1>PreciAtlas</h1>
+      <p class="preciatlas-tagline">Compara precios. Compra mejor.</p>
+      <p class="lead">
+        Plataforma Full Stack de comparación y seguimiento de precios de videojuegos y componentes informáticos,
+        pensada para facilitar decisiones de compra con información organizada y transparente.
+      </p>
+      <div class="project-signature" aria-label="Resumen del proyecto">
+        <span>Proyecto académico</span><span>Full Stack</span><span>En desarrollo</span>
+      </div>
+
+      <div class="detail-content">
+        <h2>Origen académico</h2>
+        <p>
+          PreciAtlas nace como proyecto final del Ciclo Formativo de Grado Superior en Desarrollo de Aplicaciones
+          Web (DAW). El objetivo es aplicar de forma conjunta los conocimientos de frontend, backend, bases de datos
+          y diseño de interfaces en una aplicación que resuelva una necesidad cotidiana.
+          A partir de esa base académica, el proyecto continúa evolucionando como desarrollo propio.
+        </p>
+
+        <h2>El punto de partida</h2>
+        <p>
+          Comparar un mismo producto entre distintos comercios requiere consultar precios dispersos y distinguir
+          ofertas reales de variaciones habituales. PreciAtlas busca centralizar esa información y facilitar
+          la comparación a lo largo del tiempo.
+        </p>
+
+        <h2>Funcionalidades previstas</h2>
+        <ul>
+          <li>Catálogo de videojuegos y componentes informáticos.</li>
+          <li>Comparación de ofertas procedentes de distintos comercios.</li>
+          <li>Historial de precios para observar su evolución y detectar rebajas.</li>
+          <li>Filtros por categoría y estado del producto.</li>
+          <li>Interfaz adaptable con modo claro y oscuro.</li>
+        </ul>
+
+        <h2>Enfoque técnico</h2>
+        <div class="tags" style="margin: 0 0 18px">
+          <app-tech-badge name="Angular" />
+          <app-tech-badge name="TypeScript" />
+          <app-tech-badge name="Tailwind CSS" />
+          <app-tech-badge name="Java" />
+          <app-tech-badge name="Spring Boot" />
+          <app-tech-badge name="MySQL" />
+        </div>
+        <p>
+          La arquitectura planteada combina Angular y TypeScript para la interfaz, Tailwind CSS para los estilos,
+          Java y Spring Boot para los servicios y la lógica de negocio, y MySQL para almacenar productos, ofertas
+          e históricos de precios. La integración con comercios se plantea mediante fuentes autorizadas.
+        </p>
+
+        <h2>Estado del proyecto</h2>
+        <p>
+          El proyecto se encuentra en desarrollo. Las funcionalidades descritas forman parte del alcance previsto
+          y no representan una versión pública finalizada. Por el momento no se ofrece una demo pública ni
+          un enlace al repositorio privado.
+        </p>
+
+        <h2>Próximos pasos</h2>
+        <ul>
+          <li>Consolidar el catálogo y su modelo de datos.</li>
+          <li>Integrar las primeras fuentes de precios autorizadas.</li>
+          <li>Desarrollar la comparación de ofertas y el histórico de precios.</li>
+          <li>Validar la experiencia de usuario y preparar el despliegue.</li>
+        </ul>
+
+        <div class="actions">
+          <a class="btn btn-primary" routerLink="/" fragment="contacto">Hablemos del proyecto ↗</a>
+          <a class="text-link" routerLink="/" fragment="formacion">Ver formación ↗</a>
         </div>
       </div>
     } @else if (gt7Project) {

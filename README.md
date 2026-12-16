@@ -33,7 +33,7 @@ El resultado se genera en dist/portfolio-david/browser. Para desplegarlo, config
 - Enlaces profesionales: GitHub y LinkedIn están disponibles desde el footer.
 - SEO y metadatos sociales: src/index.html.
 
-No se han inventado titulaciones, métricas, capturas ni demos. La portada utiliza una ilustración genérica de un editor TypeScript, sin referencias a proyectos concretos. La paleta utiliza negro y gris neutro con blanco suave. El azul se limita a botones, enlaces y pequeños detalles, sin teñir fondos ni tarjetas. Simracing Management solo presenta información general y mantiene privados sus detalles técnicos.
+No se han inventado fechas de formación, métricas, capturas ni demos. La portada utiliza una ilustración genérica de un editor TypeScript, sin referencias a proyectos concretos. La paleta utiliza negro y gris neutro con blanco suave. El azul se limita a botones, enlaces y pequeños detalles, sin teñir fondos ni tarjetas. Simracing Management solo presenta información general y mantiene privados sus detalles técnicos.
 
 Las fuentes usan la pila del sistema, sin descargas externas. El ZIP excluye dependencias, cachés e historial Git. npm ci reconstruye las dependencias a partir del lockfile incluido.
 
@@ -43,7 +43,7 @@ Esta entrega no incluye `node_modules`. Valida el paquete en tu entorno local co
 
 ## Proyectos
 
-Edita src/app/data/projects.ts para añadir proyectos. Gestión Taller GTA V RP se mantiene como proyecto principal mediante `featured: true`; GT7 Daily Bot y Simracing Management aparecen en “Otros proyectos”. Los proyectos públicos disponen de ficha propia y enlace a su repositorio de GitHub.
+Edita src/app/data/projects.ts para añadir proyectos. Gestión Taller GTA V RP se mantiene como proyecto principal mediante `featured: true`; PreciAtlas (proyecto final del CFGS DAW), GT7 Daily Bot y Simracing Management aparecen en “Otros proyectos”. PreciAtlas dispone de una ficha propia en /proyectos/preciatlas y un enlace desde Formación; sus funcionalidades se presentan como previstas, sin demo pública ni enlace al repositorio privado. Los proyectos públicos disponen de ficha propia y enlace a su repositorio de GitHub.
 
 ## Colores de tecnologías
 

@@ -4,7 +4,7 @@ import { Navbar } from '../../layout/navbar/navbar';
 import { Footer } from '../../layout/footer/footer';
 import { TechBadge } from '../../shared/tech-badge/tech-badge';
 
-type ProjectKey = 'workshop' | 'gt7-daily-bot' | 'private-simracing';
+type ProjectKey = 'workshop' | 'gt7-daily-bot' | 'private-simracing' | 'preciatlas';
 
 @Component({
   selector: 'app-project-detail',
@@ -18,4 +18,5 @@ export class ProjectDetail {
   readonly workshopProject = this.project === 'workshop';
   readonly gt7Project = this.project === 'gt7-daily-bot';
   readonly privateProject = this.project === 'private-simracing';
+  readonly preciatlasProject = this.project === 'preciatlas';
 }

@@ -15,6 +15,12 @@ export const routes: Routes = [
     title: 'Gestión Taller GTA V RP · David Díaz Guerra',
   },
   {
+    path: 'proyectos/preciatlas',
+    component: ProjectDetail,
+    data: { project: 'preciatlas' },
+    title: 'PreciAtlas · David Díaz Guerra',
+  },
+  {
     path: 'proyectos/gt7-daily-bot',
     component: ProjectDetail,
     data: { project: 'gt7-daily-bot' },

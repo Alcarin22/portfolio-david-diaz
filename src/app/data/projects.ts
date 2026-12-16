@@ -1,4 +1,4 @@
-export type ProjectVisual = 'workshop' | 'gt7' | 'private';
+export type ProjectVisual = 'workshop' | 'gt7' | 'private' | 'preciatlas';
 
 export interface ProjectItem {
   title: string;
@@ -9,6 +9,8 @@ export interface ProjectItem {
   featured: boolean;
   visual: ProjectVisual;
   actionLabel: string;
+  origin?: string;
+  tagline?: string;
 }
 
 // El proyecto destacado ocupa la sección principal; el resto se muestra en "Otros proyectos".
@@ -22,6 +24,19 @@ export const PROJECTS: ProjectItem[] = [
     detailUrl: '/proyectos/fivem-gestion-taller',
     featured: true,
     visual: 'workshop',
+    actionLabel: 'Conocer el proyecto',
+  },
+  {
+    title: 'PreciAtlas',
+    status: 'En desarrollo',
+    origin: 'Proyecto final · CFGS DAW',
+    tagline: 'Compara precios. Compra mejor.',
+    description:
+      'Plataforma de comparación y seguimiento de precios de videojuegos y componentes informáticos, nacida como proyecto final del Ciclo Formativo de Grado Superior en Desarrollo de Aplicaciones Web.',
+    technologies: ['Angular', 'TypeScript', 'Tailwind CSS', 'Java', 'Spring Boot', 'MySQL'],
+    detailUrl: '/proyectos/preciatlas',
+    featured: false,
+    visual: 'preciatlas',
     actionLabel: 'Conocer el proyecto',
   },
   {

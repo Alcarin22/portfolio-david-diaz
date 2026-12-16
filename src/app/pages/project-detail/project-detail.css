@@ -20,3 +20,6 @@
   .project-signature{gap:6px;margin-top:22px}
   .project-signature span{font-size:9px}
 }
+
+.detail--preciatlas::before{background:radial-gradient(circle,#8ab4f815,transparent 68%)}
+.preciatlas-tagline{color:var(--accent);font-size:clamp(18px,2.4vw,24px);font-weight:550;letter-spacing:-.025em;margin-bottom:15px}
