@@ -26,11 +26,11 @@ El resultado se genera en dist/portfolio-david/browser. Para desplegarlo, config
 - Paleta, tipografía y estilos responsive: src/styles.css.
 - Presentación y posicionamiento profesional: src/app/sections/hero/hero.html y src/app/sections/about/about.html.
 - Tarjetas de proyectos: src/app/sections/projects/projects.html.
-- Fichas: src/app/pages/project-detail/project-detail.html.
+- Fichas: src/app/data/projects.ts (metadatos compartidos) y src/app/data/project-case-studies.ts (contenido técnico); plantilla común en src/app/pages/project-detail/.
 - Experiencia: src/app/data/experience.ts.
 - Formación: src/app/sections/education/education.html.
 - Contacto: src/app/sections/contact/contact.html. Incluye formulario, correo profesional, WhatsApp y Discord.
-- Enlaces profesionales: GitHub y LinkedIn están disponibles desde el footer.
+- Perfil y enlaces profesionales: src/app/data/profile.ts. Se muestran en la portada y en el footer.
 - SEO y metadatos sociales: src/index.html.
 
 No se han inventado fechas de formación, métricas, capturas ni demos. La portada utiliza una ilustración genérica de un editor TypeScript, sin referencias a proyectos concretos. La paleta utiliza negro y gris neutro con blanco suave. El azul se limita a botones, enlaces y pequeños detalles, sin teñir fondos ni tarjetas. Simracing Management solo presenta información general y mantiene privados sus detalles técnicos.
@@ -65,3 +65,15 @@ Discord: alcarin22. La tarjeta muestra el usuario y un botón para copiarlo, con
 ## Ajustes de presentación
 
 Las tarjetas de “Otros proyectos” muestran primero el nombre, estado, descripción y tecnologías; la identidad visual de cada proyecto queda situada debajo. Gestión Taller GTA V RP mantiene su composición destacada independiente.
+
+## Presentación profesional y currículum
+
+La portada utiliza el nombre completo, el posicionamiento Full Stack, la propuesta de valor, Toledo (España), enlaces a GitHub y LinkedIn y accesos directos a proyectos y trayectoria profesional. Los colores y el editor de código mantienen la identidad visual existente.
+
+El CV profesional aprobado se publica en `public/cv/david-diaz-guerra.pdf` y se activa mediante `cvPath: 'cv/david-diaz-guerra.pdf'` en `src/app/data/profile.ts`. Está disponible desde el Hero y el pie de página. Para actualizarlo, sustituye ese PDF; para ocultar el enlace, establece `cvPath: null`. La versión privada para candidaturas (ATS), con teléfono, no se incluye.
+
+## Fase 2: casos de estudio
+
+Cada tarjeta muestra el papel desempeñado y el estado del proyecto. Las fichas públicas comparten una estructura de resumen, contexto, solución, aportación personal, funcionalidades, arquitectura, decisiones técnicas y resultado o estado. PreciAtlas identifica expresamente su arquitectura y funcionalidades como previstas y conserva el enlace a Formación. GT7 Daily Bot presenta una ilustración conceptual, no un indicador de actividad en tiempo real. Simracing Management no expone arquitectura, tecnologías ni repositorio.
+
+Las rutas y enlaces públicos existentes se mantienen. No se incluyen métricas, capturas, demos ni fechas inventadas. Actualiza los metadatos de las tarjetas y las fichas en los archivos de datos correspondientes.

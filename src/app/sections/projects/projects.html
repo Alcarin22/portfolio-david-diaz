@@ -2,10 +2,10 @@
   <div class="container">
     <div class="section-head">
       <div>
-        <span class="eyebrow">01 / Proyectos seleccionados</span>
-        <h2>Ideas que toman forma.</h2>
+        <span class="eyebrow">01 / Trabajo</span>
+        <h2>Proyectos</h2>
       </div>
-      <p>Una selección de mi trabajo, con mi proyecto principal y otros desarrollos personales y académicos.</p>
+      <p>Aplicaciones de gestión, proyectos académicos y automatizaciones. Conoce el problema, la solución y el enfoque técnico de cada desarrollo.</p>
     </div>
 
     @for (project of featuredProjects; track project.detailUrl) {
@@ -18,13 +18,14 @@
           </span>
           <div class="cover-line">
             <span>FACTURACIÓN · EQUIPO · CONTROL</span>
-            <span>01</span>
+            <span>GESTIÓN INTERNA</span>
           </div>
         </div>
 
         <div class="project-body">
-          <span class="status">{{ project.status }}</span>
+          <span class="status">Proyecto destacado · {{ project.status }}</span>
           <h3>{{ project.title }}</h3>
+          <p class="project-role">{{ project.role }}</p>
           <p>{{ project.description }}</p>
           <div class="tags">
             @for (tech of project.technologies; track tech) {
@@ -58,6 +59,7 @@
               @if (project.tagline) {
                 <p class="project-tagline">{{ project.tagline }}</p>
               }
+              <p class="project-role">{{ project.role }}</p>
               <p>{{ project.description }}</p>
 
               @if (project.technologies.length) {
@@ -77,30 +79,27 @@
               <div class="secondary-project-visual gt7-visual" aria-hidden="true">
                 <div class="visual-topline">
                   <span>GT7 / DAILY RACES</span>
-                  <span class="bot-state"><i></i> BOT ONLINE</span>
+                  <span>ESQUEMA ILUSTRATIVO</span>
                 </div>
 
                 <div class="race-feed">
                   <div class="race-feed-row">
                     <span class="race-letter race-a">A</span>
-                    <span class="race-track">WEEKLY DATA</span>
-                    <span class="race-state">READY</span>
+                    <span class="race-track">DATOS SEMANALES</span>
                   </div>
                   <div class="race-feed-row">
                     <span class="race-letter race-b">B</span>
-                    <span class="race-track">AUTO UPDATE</span>
-                    <span class="race-state">SYNC</span>
+                    <span class="race-track">ACTUALIZACIÓN</span>
                   </div>
                   <div class="race-feed-row">
                     <span class="race-letter race-c">C</span>
-                    <span class="race-track">DISCORD EMBED</span>
-                    <span class="race-state">POST</span>
+                    <span class="race-track">MENSAJE DISCORD</span>
                   </div>
                 </div>
 
                 <div class="visual-command">
                   <span>&gt; /daily</span>
-                  <span>AUTOMATION · DISCORD</span>
+                  <span>AUTOMATIZACIÓN · DISCORD</span>
                 </div>
               </div>
             } @else if (project.visual === 'preciatlas') {
@@ -128,7 +127,7 @@
               <div class="secondary-project-visual private-visual" aria-hidden="true">
                 <div class="private-topline">
                   <span>SIMRACING MANAGEMENT</span>
-                  <span>PRIVATE</span>
+                  <span>PRIVADO</span>
                 </div>
 
                 <div class="private-lock">
@@ -139,7 +138,7 @@
                     </svg>
                   </span>
                   <div>
-                    <strong>Development in progress</strong>
+                    <strong>En desarrollo</strong>
                     <span>Detalles reservados hasta su presentación pública</span>
                   </div>
                 </div>

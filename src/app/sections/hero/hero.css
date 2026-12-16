@@ -1,1 +1,140 @@
-:host{display:block}
+:host {
+  display: block;
+}
+
+.hero-grid {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: clamp(32px, 5vw, 65px);
+}
+
+.hero-intro {
+  min-width: 0;
+}
+
+.hero-label {
+  color: var(--accent);
+  line-height: 1.5;
+  margin-bottom: 18px;
+}
+
+.hero h1 {
+  font-size: clamp(48px, 5.3vw, 76px);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  line-height: 1.04;
+}
+
+.hero-role {
+  font-size: clamp(21px, 2.4vw, 27px);
+  font-weight: 550;
+  line-height: 1.4;
+  letter-spacing: -0.035em;
+  max-width: 500px;
+  margin: 24px 0 16px;
+  text-wrap: balance;
+}
+
+.hero-copy {
+  max-width: 520px;
+  line-height: 1.75;
+}
+
+.hero-actions {
+  margin-top: 28px;
+}
+
+.hero-meta,
+.hero-socials {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+}
+
+.hero-meta {
+  margin-top: 26px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.hero-socials {
+  gap: 8px 18px;
+  border-left: 1px solid var(--border);
+  padding-left: 20px;
+}
+
+.hero-socials a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  color: var(--text);
+  transition: color .2s;
+}
+
+.hero-socials a:hover,
+.hero-stack-link:hover strong {
+  color: var(--accent);
+}
+
+.hero-socials a > span,
+.hero-stack-link > span {
+  color: var(--accent);
+  font-size: 12px;
+}
+
+.hero-stack-link,
+.hero-stack-link strong {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.hero-stack-link strong > span {
+  color: var(--muted);
+}
+
+.code-window {
+  min-width: 0;
+}
+
+@media (max-width: 880px) {
+  .hero-grid {
+    gap: 30px;
+  }
+
+  .hero-socials {
+    border-left: 0;
+    padding-left: 0;
+  }
+}
+
+@media (max-width: 680px) {
+  .hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+
+  .hero h1 {
+    font-size: clamp(44px, 10.5vw, 64px);
+  }
+
+  .hero-role {
+    margin-top: 20px;
+  }
+
+  .hero-meta {
+    margin-top: 20px;
+  }
+
+  .hero-bottom {
+    gap: 10px;
+  }
+}
+
+@media (max-width: 360px) {
+  .hero-actions .btn {
+    width: 100%;
+  }
+}

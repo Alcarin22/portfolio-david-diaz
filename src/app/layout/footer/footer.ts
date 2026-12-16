@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { PROFESSIONAL_PROFILE } from '../../data/profile';
 
 @Component({
   selector: 'app-footer',
@@ -8,5 +9,6 @@ import { RouterLink } from '@angular/router';
   styleUrl: './footer.css',
 })
 export class Footer {
+  readonly profile = PROFESSIONAL_PROFILE;
   readonly year = new Date().getFullYear();
 }

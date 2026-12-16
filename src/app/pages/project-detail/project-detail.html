@@ -1,235 +1,145 @@
 <app-navbar />
 
-<main
-  id="contenido"
-  class="detail"
-  [class.detail--workshop]="workshopProject"
-  [class.detail--gt7]="gt7Project"
-  [class.detail--preciatlas]="preciatlasProject"
-  [class.detail--private]="privateProject"
->
+<main id="contenido" class="detail">
   <div class="container">
-    <a class="text-link" routerLink="/" fragment="proyectos">← Volver a proyectos</a>
+    <a class="text-link back-link" routerLink="/" fragment="proyectos">
+      <span aria-hidden="true">←</span> Volver a proyectos
+    </a>
 
-    @if (workshopProject) {
-      <span class="eyebrow" style="margin-top: 40px">Proyecto estrella · GTA V Roleplay</span>
-      <h1>Gestión Taller GTA V RP</h1>
-      <p class="lead">
-        Aplicación Full Stack para centralizar la gestión interna de un taller dentro de una comunidad de GTA Roleplay.
-      </p>
-      <div class="project-signature" aria-label="Resumen del proyecto">
-        <span>Full Stack</span><span>Angular + Spring Boot</span><span>Repositorio público</span>
+    <header class="case-header">
+      <div class="case-intro">
+        <p class="eyebrow">{{ project.featured ? 'Proyecto destacado' : project.type }}</p>
+        <h1>{{ project.title }}</h1>
+        @if (project.tagline) {
+          <p class="case-tagline">{{ project.tagline }}</p>
+        }
+        <p class="lead">{{ project.description }}</p>
+
+        @if (project.technologies.length) {
+          <div class="tags" aria-label="Tecnologías del proyecto">
+            @for (tech of project.technologies; track tech) {
+              <app-tech-badge [name]="tech" />
+            }
+          </div>
+        }
+
+        @if (!privateProject) {
+          <div class="actions case-actions">
+            @if (project.repositoryUrl; as repositoryUrl) {
+              <a class="btn btn-primary" [href]="repositoryUrl" target="_blank" rel="noopener noreferrer">
+                Ver repositorio <span aria-hidden="true">↗</span>
+              </a>
+            } @else if (preciatlasProject) {
+              <a class="btn btn-primary" routerLink="/" fragment="formacion">Ver formación <span aria-hidden="true">↗</span></a>
+            }
+            <a class="btn" routerLink="/" fragment="contacto">Hablemos del proyecto</a>
+          </div>
+        }
       </div>
 
-      <div class="detail-content">
-        <h2>El punto de partida</h2>
-        <p>
-          La actividad diaria de un taller requiere coordinar empleados, facturación, tiempos de trabajo, servicios y
-          documentación. El proyecto reúne estas tareas en una única aplicación para estructurar la gestión interna y
-          reducir procesos dispersos.
-        </p>
+      <aside class="case-summary" aria-labelledby="summary-title">
+        <h2 id="summary-title">Ficha del proyecto</h2>
+        <dl>
+          <div>
+            <dt>Tipo</dt>
+            <dd>{{ project.type }}</dd>
+          </div>
+          <div>
+            <dt>Mi papel</dt>
+            <dd>{{ project.role }}</dd>
+          </div>
+          <div>
+            <dt>Estado</dt>
+            <dd class="case-status">{{ project.status }}</dd>
+          </div>
+          <div>
+            <dt>Acceso</dt>
+            <dd>{{ project.availability }}</dd>
+          </div>
+        </dl>
+      </aside>
+    </header>
 
-        <h2>Áreas de la aplicación</h2>
-        <ul>
-          <li>Creación de facturas individuales y por lotes.</li>
-          <li>Historial de facturación con filtros y paginación.</li>
-          <li>Gestión de empleados, rangos y permisos.</li>
-          <li>Registro de fichajes y tiempo trabajado.</li>
-          <li>Gestión de primas semanales, convenios y tasaciones.</li>
-          <li>Consulta de precios, servicios, vehículos y documentación interna.</li>
-          <li>Autenticación mediante Discord OAuth2.</li>
-        </ul>
+    @if (caseStudy; as study) {
+      <div class="case-body">
+        <section class="case-section" aria-labelledby="context-heading">
+          <h2 id="context-heading">Contexto y problema</h2>
+          <p>{{ study.context }}</p>
+          <h3>La solución</h3>
+          <p>{{ study.solution }}</p>
+          <h3>Mi aportación</h3>
+          <p>{{ study.contribution }}</p>
+        </section>
 
-        <h2>Enfoque técnico</h2>
-        <div class="tags" style="margin: 0 0 18px">
-          <app-tech-badge name="Angular" />
-          <app-tech-badge name="TypeScript" />
-          <app-tech-badge name="Tailwind CSS" />
-          <app-tech-badge name="Java" />
-          <app-tech-badge name="Spring Boot" />
-          <app-tech-badge name="MySQL" />
-          <app-tech-badge name="Discord OAuth2" />
-        </div>
-        <p>
-          El frontend está desarrollado con Angular y TypeScript, mientras que el backend utiliza Java y Spring Boot
-          para exponer la API REST y gestionar la lógica de negocio. MySQL proporciona la persistencia de datos.
-          La autenticación se realiza mediante Discord OAuth2 y las sesiones protegidas utilizan JWT. Las operaciones
-          sensibles vuelven a validar los permisos en backend mediante Spring Security.
-        </p>
+        <section class="case-section" aria-labelledby="features-heading">
+          <h2 id="features-heading">{{ study.featuresTitle }}</h2>
+          <ul class="case-features">
+            @for (feature of study.features; track feature) {
+              <li>{{ feature }}</li>
+            }
+          </ul>
+        </section>
 
-        <h2>Estado del proyecto</h2>
-        <p>
-          El código fuente está disponible públicamente en GitHub. La aplicación está destinada al uso interno de la
-          comunidad para la que fue desarrollada, por lo que su despliegue no se presenta como una demo pública del
-          portfolio.
-        </p>
+        <section class="case-section" aria-labelledby="architecture-heading">
+          <h2 id="architecture-heading">{{ study.architectureTitle }}</h2>
+          <div class="architecture-panel">
+            <ol class="architecture-flow" aria-label="Flujo de la arquitectura">
+              @for (node of study.architecture; track node.label; let last = $last) {
+                <li class="architecture-node">
+                  <span class="node-label">{{ node.label }}</span>
+                  <h3>{{ node.name }}</h3>
+                  <p>{{ node.description }}</p>
+                  @if (!last) { <span class="architecture-arrow" aria-hidden="true">→</span> }
+                </li>
+              }
+            </ol>
+            <p class="architecture-note">{{ study.architectureNote }}</p>
+          </div>
+        </section>
 
-        <div class="actions">
-          <a
-            class="btn btn-primary"
-            href="https://github.com/Alcarin22/LSCCentral.OryzonRP"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Ver repositorio en GitHub ↗
-          </a>
-          <a class="text-link" routerLink="/" fragment="contacto">Hablemos del proyecto ↗</a>
-        </div>
+        <section class="case-section" aria-labelledby="decisions-heading">
+          <h2 id="decisions-heading">Decisiones y retos técnicos</h2>
+          <div class="decision-grid">
+            @for (decision of study.decisions; track decision.title) {
+              <article class="decision-card">
+                <h3>{{ decision.title }}</h3>
+                <p>{{ decision.description }}</p>
+              </article>
+            }
+          </div>
+        </section>
+
+        <section class="case-section" aria-labelledby="outcome-heading">
+          <h2 id="outcome-heading">{{ study.outcomeTitle }}</h2>
+          <p>{{ study.outcome }}</p>
+        </section>
+
+        @if (study.nextSteps?.length) {
+          <section class="case-section" aria-labelledby="roadmap-heading">
+            <h2 id="roadmap-heading">Próximos pasos</h2>
+            <ul class="roadmap-list">
+              @for (step of study.nextSteps; track step) {
+                <li>{{ step }}</li>
+              }
+            </ul>
+          </section>
+        }
       </div>
-    } @else if (preciatlasProject) {
-      <span class="eyebrow" style="margin-top: 40px">Proyecto final · CFGS DAW · En desarrollo</span>
-      <h1>PreciAtlas</h1>
-      <p class="preciatlas-tagline">Compara precios. Compra mejor.</p>
-      <p class="lead">
-        Plataforma Full Stack de comparación y seguimiento de precios de videojuegos y componentes informáticos,
-        pensada para facilitar decisiones de compra con información organizada y transparente.
-      </p>
-      <div class="project-signature" aria-label="Resumen del proyecto">
-        <span>Proyecto académico</span><span>Full Stack</span><span>En desarrollo</span>
-      </div>
-
-      <div class="detail-content">
-        <h2>Origen académico</h2>
-        <p>
-          PreciAtlas nace como proyecto final del Ciclo Formativo de Grado Superior en Desarrollo de Aplicaciones
-          Web (DAW). El objetivo es aplicar de forma conjunta los conocimientos de frontend, backend, bases de datos
-          y diseño de interfaces en una aplicación que resuelva una necesidad cotidiana.
-          A partir de esa base académica, el proyecto continúa evolucionando como desarrollo propio.
-        </p>
-
-        <h2>El punto de partida</h2>
-        <p>
-          Comparar un mismo producto entre distintos comercios requiere consultar precios dispersos y distinguir
-          ofertas reales de variaciones habituales. PreciAtlas busca centralizar esa información y facilitar
-          la comparación a lo largo del tiempo.
-        </p>
-
-        <h2>Funcionalidades previstas</h2>
-        <ul>
-          <li>Catálogo de videojuegos y componentes informáticos.</li>
-          <li>Comparación de ofertas procedentes de distintos comercios.</li>
-          <li>Historial de precios para observar su evolución y detectar rebajas.</li>
-          <li>Filtros por categoría y estado del producto.</li>
-          <li>Interfaz adaptable con modo claro y oscuro.</li>
-        </ul>
-
-        <h2>Enfoque técnico</h2>
-        <div class="tags" style="margin: 0 0 18px">
-          <app-tech-badge name="Angular" />
-          <app-tech-badge name="TypeScript" />
-          <app-tech-badge name="Tailwind CSS" />
-          <app-tech-badge name="Java" />
-          <app-tech-badge name="Spring Boot" />
-          <app-tech-badge name="MySQL" />
-        </div>
-        <p>
-          La arquitectura planteada combina Angular y TypeScript para la interfaz, Tailwind CSS para los estilos,
-          Java y Spring Boot para los servicios y la lógica de negocio, y MySQL para almacenar productos, ofertas
-          e históricos de precios. La integración con comercios se plantea mediante fuentes autorizadas.
-        </p>
-
-        <h2>Estado del proyecto</h2>
-        <p>
-          El proyecto se encuentra en desarrollo. Las funcionalidades descritas forman parte del alcance previsto
-          y no representan una versión pública finalizada. Por el momento no se ofrece una demo pública ni
-          un enlace al repositorio privado.
-        </p>
-
-        <h2>Próximos pasos</h2>
-        <ul>
-          <li>Consolidar el catálogo y su modelo de datos.</li>
-          <li>Integrar las primeras fuentes de precios autorizadas.</li>
-          <li>Desarrollar la comparación de ofertas y el histórico de precios.</li>
-          <li>Validar la experiencia de usuario y preparar el despliegue.</li>
-        </ul>
-
-        <div class="actions">
-          <a class="btn btn-primary" routerLink="/" fragment="contacto">Hablemos del proyecto ↗</a>
-          <a class="text-link" routerLink="/" fragment="formacion">Ver formación ↗</a>
-        </div>
-      </div>
-    } @else if (gt7Project) {
-      <span class="eyebrow" style="margin-top: 40px">Proyecto personal · En desarrollo</span>
-      <h1>GT7 Daily Bot</h1>
-      <p class="lead">
-        Bot de Discord que recopila, procesa y publica automáticamente información sobre las Carreras Diarias de Gran
-        Turismo 7.
-      </p>
-      <div class="project-signature" aria-label="Resumen del proyecto">
-        <span>Discord Bot</span><span>Automatización</span><span>Repositorio público</span>
-      </div>
-
-      <div class="detail-content">
-        <h2>Objetivo</h2>
-        <p>
-          El proyecto automatiza la publicación semanal de las Carreras Diarias de Gran Turismo 7 dentro de una
-          comunidad de Discord. La información procedente de distintas fuentes públicas se procesa antes de generar una
-          publicación estructurada y fácil de consultar.
-        </p>
-
-        <h2>Funcionalidades actuales</h2>
-        <ul>
-          <li>Publicación de las Carreras Diarias A, B y C.</li>
-          <li>Comando <code>/daily</code> para solicitar una actualización manual.</li>
-          <li>Mensajes estructurados mediante embeds de Discord.</li>
-          <li>Publicaciones provisionales cuando todavía existen datos pendientes de confirmación.</li>
-          <li>Actualización de mensajes existentes para evitar publicaciones duplicadas.</li>
-          <li>Persistencia del estado de las publicaciones semanales.</li>
-          <li>Comprobaciones automáticas mediante tareas programadas.</li>
-        </ul>
-
-        <h2>Enfoque técnico</h2>
-        <div class="tags" style="margin: 0 0 18px">
-          <app-tech-badge name="Node.js" />
-          <app-tech-badge name="JavaScript" />
-          <app-tech-badge name="Discord.js" />
-        </div>
-        <p>
-          El bot se ejecuta sobre Node.js y utiliza JavaScript y Discord.js para la integración con Discord. Axios y
-          Cheerio se encargan de obtener y procesar información pública, Luxon gestiona fechas y zonas horarias y
-          node-cron programa las comprobaciones automáticas.
-        </p>
-
-        <h2>Fuentes de información</h2>
-        <p>
-          Actualmente el proyecto combina información pública de GTSH-Rank y GT GridStats. Al depender de fuentes
-          externas, cambios en la estructura de sus páginas pueden requerir adaptar los procesos de extracción.
-        </p>
-
-        <h2>Estado del proyecto</h2>
-        <p>
-          GT7 Daily Bot continúa en desarrollo. El repositorio público permite consultar su evolución, arquitectura y
-          código fuente.
-        </p>
-
-        <div class="actions">
-          <a
-            class="btn btn-primary"
-            href="https://github.com/Alcarin22/gt7-daily-bot"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Ver repositorio en GitHub ↗
-          </a>
-          <a class="text-link" routerLink="/" fragment="contacto">Hablemos del proyecto ↗</a>
-        </div>
-      </div>
-    } @else if (privateProject) {
-      <span class="eyebrow" style="margin-top: 40px">Proyecto privado · En desarrollo</span>
-      <h1>Simracing Management</h1>
-      <p class="lead">Proyecto personal Full Stack relacionado con el simracing.</p>
-      <div class="project-signature project-signature--private" aria-label="Estado del proyecto">
-        <span>Proyecto privado</span><span>En desarrollo</span><span>Detalles reservados</span>
-      </div>
-
-      <div class="detail-content">
-        <h2>Información general</h2>
-        <p>
-          Este desarrollo se mantiene privado. Sus funcionalidades, tecnologías, imágenes y detalles de implementación
-          no se compartirán hasta su presentación pública.
-        </p>
-      </div>
+    } @else {
+      <section class="case-section private-note" aria-labelledby="private-heading">
+        <h2 id="private-heading">Información general</h2>
+        <p>Este desarrollo se mantiene privado. Sus funcionalidades, tecnologías, imágenes y detalles de implementación no se compartirán hasta su presentación pública.</p>
+      </section>
     }
+
+    <div class="case-end">
+      <a class="text-link" routerLink="/" fragment="proyectos"><span aria-hidden="true">←</span> Ver todos los proyectos</a>
+      @if (project.repositoryUrl; as repositoryUrl) {
+        <a class="text-link" [href]="repositoryUrl" target="_blank" rel="noopener noreferrer">
+          Código fuente en GitHub <span aria-hidden="true">↗</span>
+        </a>
+      }
+    </div>
   </div>
 </main>
 

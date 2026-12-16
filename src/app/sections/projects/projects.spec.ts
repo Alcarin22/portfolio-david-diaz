@@ -30,6 +30,9 @@ describe('Projects', () => {
     const card = host.querySelector('.secondary-project--preciatlas');
     expect(card?.textContent).toContain('Proyecto final · CFGS DAW');
     expect(card?.textContent).toContain('Compara precios. Compra mejor.');
+    expect(card?.textContent).toContain('Diseño y desarrollo Full Stack');
+    expect(host.querySelector('.gt7-visual')?.textContent).toContain('ESQUEMA ILUSTRATIVO');
+    expect(host.querySelector('.gt7-visual')?.textContent).not.toContain('BOT ONLINE');
     expect(card?.querySelector('a')?.getAttribute('href')).toBe('/proyectos/preciatlas');
   });
 });

@@ -23,12 +23,11 @@
 .gt7-visual{display:flex;flex-direction:column;justify-content:space-between;background:radial-gradient(circle at 88% 5%,#5865f21d,transparent 36%),linear-gradient(140deg,#202020,#151515)}
 .gt7-visual::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ffffff05 1px,transparent 1px),linear-gradient(#ffffff05 1px,transparent 1px);background-size:28px 28px;mask-image:linear-gradient(to bottom,#0008,transparent 82%);pointer-events:none}
 .visual-topline,.visual-command{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:14px;font:10px ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.08em;color:#a9a9a9}
-.bot-state{display:inline-flex;align-items:center;gap:6px;color:#c9c9c9}.bot-state i{width:6px;height:6px;border-radius:50%;background:#6fbe67;box-shadow:0 0 0 4px #6fbe6715}
 .race-feed{position:relative;z-index:1;display:grid;gap:7px;margin:18px 0}
-.race-feed-row{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:10px;padding:9px 10px;border:1px solid #ffffff10;border-radius:7px;background:#111111b8;font:10px ui-monospace,SFMono-Regular,Consolas,monospace;color:#b8b8b8}
+.race-feed-row{display:grid;grid-template-columns:28px minmax(0,1fr);align-items:center;gap:10px;padding:9px 10px;border:1px solid #ffffff10;border-radius:7px;background:#111111b8;font:10px ui-monospace,SFMono-Regular,Consolas,monospace;color:#b8b8b8}
 .race-letter{display:grid;place-items:center;width:22px;height:22px;border-radius:5px;font-weight:800;color:#101010}
 .race-a{background:#77c56e}.race-b{background:#70a7ec}.race-c{background:#ec7777}
-.race-track{letter-spacing:.06em}.race-state{color:#8f8f8f;font-size:9px}
+.race-track{letter-spacing:.06em}
 .visual-command{padding-top:14px;border-top:1px solid #ffffff0d}.visual-command span:first-child{color:#a9b1ff}
 .secondary-project--gt7:hover .race-feed-row{border-color:#5865f230}
 
@@ -80,3 +79,7 @@
 @media(min-width:1100px){
   .other-projects-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+/* La aportación personal se distingue de la descripción y del estado. */
+.project-body .project-role{margin-top:9px;color:var(--accent);font-size:12px;font-weight:600;line-height:1.55}
+.featured-project .project-body .project-role{font-size:13px}

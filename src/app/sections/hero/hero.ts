@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { PROFESSIONAL_PROFILE } from '../../data/profile';
 
 @Component({
   selector: 'app-hero',
@@ -7,15 +8,17 @@ import { Component } from '@angular/core';
   styleUrl: './hero.css',
 })
 export class Hero {
+  readonly profile = PROFESSIONAL_PROFILE;
   readonly codePreview = `const developer = {
-  name: 'David Díaz',
+  name: 'David Díaz Guerra',
   role: 'Full Stack Developer',
-  focus: 'Soluciones útiles y mantenibles'
+  focus: 'Soluciones mantenibles'
 };
 
-const application = {
-  frontend: 'Angular + TypeScript',
-  backend: 'Java + Spring Boot',
-  data: 'MySQL + REST APIs'
+const stack = {
+  frontend: ['Angular', 'TypeScript'],
+  backend: ['Java', 'Spring Boot'],
+  api: 'REST',
+  database: 'MySQL'
 };`;
 }

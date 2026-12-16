@@ -1,24 +1,49 @@
-<section id="inicio" class="hero">
+<section id="inicio" class="hero" aria-labelledby="hero-title">
   <div class="container">
     <div class="hero-grid">
-      <div>
-        <span class="eyebrow">Portfolio profesional · Desarrollo web</span>
-        <h1>David Díaz<span>.</span></h1>
-        <p class="hero-role">Desarrollador web Full Stack</p>
+      <div class="hero-intro">
+        <p class="eyebrow hero-label">{{ profile.role }}</p>
+        <h1 id="hero-title">{{ profile.name }}<span>.</span></h1>
+        <p class="hero-role">Transformo necesidades reales en soluciones digitales.</p>
         <p class="hero-copy">
-          Desarrollo aplicaciones web de principio a fin: interfaces, lógica de negocio, APIs y datos conectados para
-          convertir necesidades reales en soluciones claras y mantenibles.
+          Desarrollo aplicaciones web y sistemas de gestión con Angular, Spring Boot y MySQL.
+          Mi experiencia en entornos TIC y aplicaciones empresariales me permite abordar cada
+          proyecto desde la interfaz hasta la base de datos, con especial atención a la
+          funcionalidad y la mantenibilidad.
         </p>
-        <div class="actions">
-          <a class="btn btn-primary" href="#proyectos">Explorar proyectos <span aria-hidden="true">↗</span></a>
-          <a class="btn" href="#sobre-mi">Conóceme</a>
+
+        <div class="actions hero-actions">
+          <a class="btn btn-primary" href="#proyectos">
+            Ver proyectos <span aria-hidden="true">↗</span>
+          </a>
+          @if (profile.cvPath; as cvPath) {
+            <a class="btn" [href]="cvPath" download="David-Diaz-Guerra-CV.pdf">
+              Descargar CV <span aria-hidden="true">↓</span>
+            </a>
+          } @else {
+            <a class="btn" href="#experiencia">
+              Ver trayectoria <span aria-hidden="true">↓</span>
+            </a>
+          }
+        </div>
+
+        <div class="hero-meta">
+          <span class="hero-location">{{ profile.location }}</span>
+          <nav class="hero-socials" aria-label="Perfiles profesionales">
+            <a [href]="profile.githubUrl" target="_blank" rel="noopener noreferrer">
+              <img src="icons/tech/github.svg" alt="" width="17" height="17"> GitHub <span aria-hidden="true">↗</span>
+            </a>
+            <a [href]="profile.linkedinUrl" target="_blank" rel="noopener noreferrer">
+              LinkedIn <span aria-hidden="true">↗</span>
+            </a>
+          </nav>
         </div>
       </div>
 
       <div
         class="preview code-window"
         role="img"
-        aria-label="Ilustración de un editor de código: transformar necesidades en aplicaciones con interfaz, lógica y datos"
+        aria-label="Ilustración de un editor TypeScript con las tecnologías de desarrollo frontend, backend, APIs y datos"
       >
         <div class="preview-bar" aria-hidden="true">
           <span class="editor-dots"><i></i><i></i><i></i></span>
@@ -30,15 +55,18 @@
           <pre [textContent]="codePreview"></pre>
         </div>
         <div class="editor-status" aria-hidden="true">
-          <span>⌘ portfolio / src</span>
+          <span>portfolio / src</span>
           <span>Frontend → Backend → Datos</span>
         </div>
       </div>
     </div>
 
     <div class="hero-bottom">
-      <span>DE LA INTERFAZ A LA BASE DE DATOS</span>
-      <strong>Angular &nbsp; / &nbsp; TypeScript &nbsp; / &nbsp; Java &nbsp; / &nbsp; Spring Boot &nbsp; / &nbsp; MySQL</strong>
+      <span>TECNOLOGÍAS PRINCIPALES</span>
+      <a class="hero-stack-link" href="#tecnologias" aria-label="Ver todas las tecnologías">
+        <strong>Angular <span aria-hidden="true">/</span> TypeScript <span aria-hidden="true">/</span> Java <span aria-hidden="true">/</span> Spring Boot <span aria-hidden="true">/</span> MySQL</strong>
+        <span aria-hidden="true">↗</span>
+      </a>
     </div>
   </div>
 </section>
