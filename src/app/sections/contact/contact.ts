@@ -1,4 +1,5 @@
-import { Component, signal } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 
 @Component({
@@ -13,6 +14,8 @@ export class Contact {
   readonly email = 'daviddiaz1992@gmail.com';
   readonly whatsappUrl = 'https://wa.me/34655208187';
   readonly prepared = signal(false);
+  readonly validationError = signal(false);
+  private readonly document = inject(DOCUMENT);
   readonly form = new FormGroup({
     name: new FormControl('', {nonNullable:true, validators:[Validators.required, Validators.pattern(/\S/), Validators.maxLength(100)]}),
     email: new FormControl('', {nonNullable:true, validators:[Validators.required, Validators.email, Validators.maxLength(254)]}),
@@ -43,8 +46,12 @@ export class Contact {
   submit(event: Event): void {
     event.preventDefault();
     this.prepared.set(false);
+    this.validationError.set(false);
     if (this.form.invalid) {
       this.form.markAllAsTouched();
+      this.validationError.set(true);
+      const firstInvalid = Object.entries(this.form.controls).find(([, control]) => control.invalid);
+      if (firstInvalid) this.document.getElementById('contact-' + firstInvalid[0])?.focus();
       return;
     }
     window.location.href = this.mailto;

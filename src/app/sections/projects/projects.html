@@ -1,9 +1,9 @@
-<section id="proyectos" class="section">
+<section tabindex="-1" id="proyectos" class="section" aria-labelledby="projects-title">
   <div class="container">
     <div class="section-head">
       <div>
         <span class="eyebrow">01 / Trabajo</span>
-        <h2>Proyectos</h2>
+        <h2 id="projects-title">Proyectos</h2>
       </div>
       <p>Aplicaciones de gestión, proyectos académicos y automatizaciones. Conoce el problema, la solución y el enfoque técnico de cada desarrollo.</p>
     </div>
@@ -33,7 +33,7 @@
             }
           </div>
           <div class="actions">
-            <a class="btn btn-primary" [routerLink]="project.detailUrl">{{ project.actionLabel }} ↗</a>
+            <a class="btn btn-primary" [routerLink]="project.detailUrl" [attr.aria-label]="project.actionLabel + ' de ' + project.title">{{ project.actionLabel }} <span aria-hidden="true">↗</span></a>
           </div>
         </div>
       </article>
@@ -71,7 +71,7 @@
               }
 
               <div class="actions">
-                <a class="text-link" [routerLink]="project.detailUrl">{{ project.actionLabel }} ↗</a>
+                <a class="text-link" [routerLink]="project.detailUrl" [attr.aria-label]="project.actionLabel + ' de ' + project.title">{{ project.actionLabel }} <span aria-hidden="true">↗</span></a>
               </div>
             </div>
 

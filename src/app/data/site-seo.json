@@ -1,0 +1,38 @@
+{
+  "siteUrl": "https://portfoliodaviddiaz.vercel.app",
+  "siteName": "Portfolio · David Díaz Guerra",
+  "image": "/social/portfolio.png",
+  "imageAlt": "David Díaz Guerra · Profesional TIC y desarrollador web Full Stack",
+  "pages": {
+    "home": {
+      "path": "/",
+      "title": "David Díaz Guerra · Desarrollador web Full Stack",
+      "description": "Portfolio profesional de David Díaz Guerra (Toledo): desarrollo web Full Stack, experiencia TIC, formación y proyectos con Angular, Spring Boot y MySQL."
+    },
+    "workshop": {
+      "path": "/proyectos/fivem-gestion-taller",
+      "title": "Gestión Taller GTA V RP · David Díaz Guerra",
+      "description": "Caso de estudio de una aplicación de gestión interna de taller: facturación, equipo y administración con Angular, Spring Boot, MySQL y Discord OAuth2."
+    },
+    "preciatlas": {
+      "path": "/proyectos/preciatlas",
+      "title": "PreciAtlas · David Díaz Guerra",
+      "description": "Comparador de precios de videojuegos y componentes informáticos en desarrollo, nacido como proyecto final del CFGS de Desarrollo de Aplicaciones Web."
+    },
+    "gt7-daily-bot": {
+      "path": "/proyectos/gt7-daily-bot",
+      "title": "GT7 Daily Bot · David Díaz Guerra",
+      "description": "Proyecto de automatización con Node.js y Discord.js para recopilar y publicar información sobre las Carreras Diarias de Gran Turismo 7."
+    },
+    "private-simracing": {
+      "path": "/proyectos/proyecto-simracing",
+      "title": "Simracing Management · David Díaz Guerra",
+      "description": "Presentación general de Simracing Management, proyecto personal Full Stack relacionado con el simracing. Los detalles técnicos permanecen privados."
+    },
+    "notFound": {
+      "path": null,
+      "title": "Página no encontrada · David Díaz Guerra",
+      "description": "La página solicitada no existe. Puedes volver al portfolio profesional de David Díaz Guerra."
+    }
+  }
+}

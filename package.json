@@ -6,7 +6,9 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "postbuild": "node scripts/prepare-static.mjs",
+    "test:seo": "node --test scripts/prepare-static.test.mjs"
   },
   "private": true,
   "packageManager": "npm@11.11.0",

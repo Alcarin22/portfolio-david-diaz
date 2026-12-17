@@ -1,0 +1,91 @@
+:host { display: block; min-width: 0; }
+
+.career-timeline {
+  --period-width: 205px;
+  --timeline-gap: 48px;
+  position: relative;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.career-entry {
+  display: grid;
+  grid-template-columns: var(--period-width) minmax(0, 1fr);
+  column-gap: var(--timeline-gap);
+  position: relative;
+  padding: 0 0 36px;
+}
+.career-entry:last-child { padding-bottom: 0; }
+.career-entry::before {
+  content: "";
+  position: absolute;
+  top: 10px;
+  bottom: -10px;
+  left: calc(var(--period-width) + var(--timeline-gap) / 2);
+  width: 1px;
+  background: var(--border);
+}
+.career-entry:last-child::before { display: none; }
+.career-entry::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--period-width) + var(--timeline-gap) / 2 - 5px);
+  top: 8px;
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--accent);
+  background: var(--bg);
+  border-radius: 50%;
+}
+.career-period {
+  align-self: start;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.65;
+  padding-top: 3px;
+  overflow-wrap: anywhere;
+}
+.career-content { min-width: 0; }
+.career-content h3 { font-size: clamp(19px, 2.2vw, 23px); line-height: 1.35; }
+.career-subtitle {
+  margin-top: 5px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--accent);
+}
+.career-points {
+  padding: 0 0 0 18px;
+  margin: 13px 0 0;
+  color: var(--muted);
+  line-height: 1.8;
+  font-size: 14px;
+  list-style: disc;
+}
+.career-points li + li { margin-top: 4px; }
+.career-focus {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  list-style: none;
+  padding: 0;
+  margin: 14px 0 0;
+}
+.career-focus li {
+  border-radius: 6px;
+  padding: 5px 9px;
+  border: 1px solid var(--border);
+  color: #cecece;
+  font-size: 12px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.career-link { display: inline-block; margin-top: 15px; }
+@media (max-width: 680px) {
+  .career-entry {
+    display: block;
+    padding: 0 0 32px 26px;
+  }
+  .career-entry::before { left: 5px; }
+  .career-entry::after { left: 0; }
+  .career-period { padding: 0; margin-bottom: 9px; }
+}

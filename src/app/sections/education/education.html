@@ -1,26 +1,25 @@
-<section id="formacion" class="section">
+<section tabindex="-1" id="formacion" class="section" aria-labelledby="education-title">
   <div class="container">
-    <span class="eyebrow">05 / Formación</span>
-    <h2>Seguir aprendiendo forma parte del trabajo.</h2>
-
-    <div class="education-row" style="margin-top: 32px">
+    <div class="section-head">
       <div>
-        <h3>Ciclo Formativo de Grado Superior en Desarrollo de Aplicaciones Web (DAW)</h3>
-        <p>PreciAtlas nace como proyecto final del ciclo formativo y continúa evolucionando como desarrollo propio.</p>
-        <a class="text-link education-project-link" routerLink="/proyectos/preciatlas">Conocer PreciAtlas ↗</a>
+        <span class="eyebrow">05 / Formación</span>
+        <h2 id="education-title">Formación e idiomas.</h2>
       </div>
-      <span>Proyecto final</span>
+      <p>Formación reglada y aprendizaje continuo, con aplicación práctica de los conocimientos en proyectos de software.</p>
     </div>
 
-    <div class="education-row">
-      <div>
-        <h3>Desarrollo web Full Stack</h3>
-        <p>
-          Profundización continua en Angular, TypeScript, Java, Spring Boot, APIs REST y MySQL, aplicando los
-          conocimientos en proyectos propios y en la mejora de aplicaciones existentes.
-        </p>
-      </div>
-      <span>Actualidad</span>
-    </div>
+    <app-career-timeline [items]="items" label="Formación académica y aprendizaje continuo" />
+
+    <section class="languages" aria-labelledby="language-title">
+      <h3 id="language-title">Idiomas</h3>
+      <dl class="language-list">
+        @for (language of languages; track language.name) {
+          <div class="language-item">
+            <dt>{{ language.name }}</dt>
+            <dd>{{ language.level }}</dd>
+          </div>
+        }
+      </dl>
+    </section>
   </div>
 </section>

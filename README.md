@@ -19,7 +19,7 @@ Abre http://localhost:4200. Ejecuta los comandos dentro de esta carpeta, donde e
 npm run build
 ```
 
-El resultado se genera en dist/portfolio-david/browser. Para desplegarlo, configura el servidor para devolver index.html en las rutas de la aplicación.
+El resultado se genera en `dist/portfolio-david/browser`. Tras la compilación, `postbuild` genera las páginas HTML de las rutas públicas y los archivos SEO. Vercel utiliza el archivo `vercel.json` incluido y sirve las rutas sin extensión. Usa `npm run build` (no solo `ng build`) para ejecutar también el posprocesado.
 
 ## Personalización
 
@@ -28,10 +28,10 @@ El resultado se genera en dist/portfolio-david/browser. Para desplegarlo, config
 - Tarjetas de proyectos: src/app/sections/projects/projects.html.
 - Fichas: src/app/data/projects.ts (metadatos compartidos) y src/app/data/project-case-studies.ts (contenido técnico); plantilla común en src/app/pages/project-detail/.
 - Experiencia: src/app/data/experience.ts.
-- Formación: src/app/sections/education/education.html.
+- Formación e idiomas: src/app/data/education.ts. La vista usa el componente compartido src/app/shared/career-timeline/.
 - Contacto: src/app/sections/contact/contact.html. Incluye formulario, correo profesional, WhatsApp y Discord.
 - Perfil y enlaces profesionales: src/app/data/profile.ts. Se muestran en la portada y en el footer.
-- SEO y metadatos sociales: src/index.html.
+- SEO y metadatos sociales: `src/app/data/site-seo.json`, `src/app/core/seo.ts` y `scripts/prepare-static.mjs`. La imagen social está en `public/social/portfolio.png`.
 
 No se han inventado fechas de formación, métricas, capturas ni demos. La portada utiliza una ilustración genérica de un editor TypeScript, sin referencias a proyectos concretos. La paleta utiliza negro y gris neutro con blanco suave. El azul se limita a botones, enlaces y pequeños detalles, sin teñir fondos ni tarjetas. Simracing Management solo presenta información general y mantiene privados sus detalles técnicos.
 
@@ -77,3 +77,30 @@ El CV profesional aprobado se publica en `public/cv/david-diaz-guerra.pdf` y se 
 Cada tarjeta muestra el papel desempeñado y el estado del proyecto. Las fichas públicas comparten una estructura de resumen, contexto, solución, aportación personal, funcionalidades, arquitectura, decisiones técnicas y resultado o estado. PreciAtlas identifica expresamente su arquitectura y funcionalidades como previstas y conserva el enlace a Formación. GT7 Daily Bot presenta una ilustración conceptual, no un indicador de actividad en tiempo real. Simracing Management no expone arquitectura, tecnologías ni repositorio.
 
 Las rutas y enlaces públicos existentes se mantienen. No se incluyen métricas, capturas, demos ni fechas inventadas. Actualiza los metadatos de las tarjetas y las fichas en los archivos de datos correspondientes.
+
+## Fase 3: perfil, trayectoria y competencias
+
+Experiencia y Formación comparten `app-career-timeline` con los datos de `src/app/data/experience.ts` y `src/app/data/education.ts`. La formación reglada se distingue del aprendizaje continuo. Se muestran los idiomas y la modalidad laboral confirmados, sin incluir niveles técnicos subjetivos, certificaciones inexistentes ni fechas no confirmadas.
+
+Las competencias se agrupan en `src/app/data/tech-stack.ts` y enlazan a proyectos o experiencia relevantes. Los logos y colores se siguen gestionando localmente mediante `TechBadge`.
+
+
+## Fase 4: SEO, accesibilidad y publicación
+
+- Cada ruta pública tiene un título, una descripción y una URL canónica propios. Los metadatos Open Graph y Twitter se actualizan al navegar con Angular. La imagen social es una ilustración de marca de 1200 × 630 px, no una captura de proyectos reales.
+- `npm run build` ejecuta `scripts/prepare-static.mjs` después del build. Genera el HTML de cada ruta a partir del index compilado, con cabeceras estáticas propias para los lectores de enlaces, y también `sitemap.xml`, `robots.txt` y `404.html`. La aplicación sigue siendo una SPA: este proceso genera metadatos estáticos, **no renderizado completo del cuerpo en servidor**.
+- `vercel.json` fija el comando de compilación y el directorio de salida, activa URLs limpias, conserva la redirección de la demo antigua e incluye cabeceras de seguridad básicas. Las rutas conocidas tienen archivos HTML físicos en la salida. No hay un comodín que redirija todo a la portada.
+- Los detalles de proyectos y la página de error se cargan bajo demanda; el contenido de la portada permanece disponible desde la carga inicial.
+- Formación ahora está accesible desde el menú principal. En pantallas más estrechas se activa el menú desplegable; Escape lo cierra y devuelve el foco al botón. La navegación interna y el enlace de salto al contenido gestionan el foco. El formulario enfoca el primer campo inválido y mantiene el envío mediante correo (mailto), sin fingir un envío automático.
+- El currículum público actualizado de la fase anterior se conserva sin modificaciones.
+
+### Verificar antes de publicar
+
+1. Ejecuta `npm ci` si necesitas reinstalar las dependencias (no hay dependencias nuevas en esta fase).
+2. Ejecuta `npm run test:seo` para comprobar los metadatos generados, incluyendo la página 404 y la ausencia de duplicados.
+3. Ejecuta `npm run build`. En la salida deben existir `index.html`, `404.html`, `robots.txt`, `sitemap.xml`, `social/portfolio.png` y cuatro archivos HTML en `proyectos/`.
+4. Prueba el menú, el acceso a Formación, el CV y el formulario con `npm start`, tanto en escritorio como en móvil.
+5. Tras publicar en Vercel, comprueba los cuatro enlaces directos de los proyectos (también recargando cada uno), el enlace antiguo `/demo/fivem-gestion-taller`, una dirección inexistente y `/sitemap.xml`. Si quieres, registra ese sitemap en Google Search Console.
+6. Si en el futuro cambia el dominio, actualiza el origen en `src/app/data/site-seo.json` y los enlaces equivalentes de `src/index.html` (incluido el JSON-LD), además de la imagen social. Para nuevos proyectos, añade su ficha a `projects.ts` y una entrada SEO con la misma ruta y clave en `site-seo.json`.
+
+Verificación de esta entrega: compilación estática Angular de aplicación y especificaciones con `ngc --noEmit`, prueba Node de generación SEO, y renderizado de componentes y navegación real del Router en un DOM de prueba. La compilación de producción con esbuild y la prueba visual en navegador real quedan pendientes: el directorio de dependencias de origen contiene binarios nativos de Windows y el entorno de revisión ejecuta Linux. Deben comprobarse en el entorno local y en el despliegue de Vercel.

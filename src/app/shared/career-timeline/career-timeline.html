@@ -1,0 +1,30 @@
+<ol class="career-timeline" [attr.aria-label]="label()" role="list">
+  @for (item of items(); track item.id) {
+    <li class="career-entry">
+      <div class="career-period">
+        <span>{{ item.date }}</span>
+      </div>
+      <article class="career-content">
+        <h3>{{ item.title }}</h3>
+        <p class="career-subtitle">{{ item.subtitle }}</p>
+        <ul class="career-points">
+          @for (point of item.points; track point) {
+            <li>{{ point }}</li>
+          }
+        </ul>
+        @if (item.focus?.length) {
+          <ul class="career-focus" aria-label="Ámbitos de trabajo" role="list">
+            @for (focus of item.focus; track focus) {
+              <li>{{ focus }}</li>
+            }
+          </ul>
+        }
+        @if (item.link; as link) {
+          <a class="text-link career-link" [routerLink]="link.route">
+            {{ link.label }} <span aria-hidden="true">↗</span>
+          </a>
+        }
+      </article>
+    </li>
+  }
+</ol>

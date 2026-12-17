@@ -28,6 +28,7 @@ describe('Contact', () => {
     expect(component.invalid('name')).toBe(true);
     expect(component.invalid('email')).toBe(true);
     expect(component.prepared()).toBe(false);
+    expect(component.validationError()).toBe(true);
   });
 
   it('encodes the message and targets the configured address', () => {

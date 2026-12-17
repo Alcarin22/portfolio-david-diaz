@@ -1,13 +1,14 @@
-<a class="skip" href="#contenido">Saltar al contenido</a>
+<a class="skip" href="#contenido" (click)="skipToContent($event)">Saltar al contenido</a>
 
 <header class="nav-shell">
-  <nav class="container nav" aria-label="Navegación principal">
+  <nav class="container nav" aria-label="Navegación principal" (keydown.escape)="onEscape($event)">
     <a class="brand" routerLink="/" fragment="inicio" (click)="close()">
-      <span class="monogram">DD</span>
-      David Díaz<span style="color: var(--accent)">.</span>
+      <span class="monogram" aria-hidden="true">DD</span>
+      David Díaz<span style="color: var(--accent)" aria-hidden="true">.</span>
     </a>
 
     <button
+      #menuButton
       class="menu-toggle"
       type="button"
       aria-controls="main-menu"
@@ -17,12 +18,13 @@
       {{ open() ? 'Cerrar' : 'Menú' }}
     </button>
 
-    <div id="main-menu" class="nav-links" [class.open]="open()" (keydown.escape)="close()">
-      <a routerLink="/" fragment="proyectos" (click)="close()">Proyectos</a>
-      <a routerLink="/" fragment="sobre-mi" (click)="close()">Sobre mí</a>
-      <a routerLink="/" fragment="experiencia" (click)="close()">Experiencia</a>
-      <a class="extra" routerLink="/" fragment="tecnologias" (click)="close()">Tecnologías</a>
-      <a class="btn btn-primary" routerLink="/" fragment="contacto" (click)="close()">
+    <div id="main-menu" class="nav-links" [class.open]="open()">
+      <a routerLink="/" fragment="proyectos" routerLinkActive="current" [routerLinkActiveOptions]="matchOptions" ariaCurrentWhenActive="location" (click)="close()">Proyectos</a>
+      <a routerLink="/" fragment="sobre-mi" routerLinkActive="current" [routerLinkActiveOptions]="matchOptions" ariaCurrentWhenActive="location" (click)="close()">Sobre mí</a>
+      <a routerLink="/" fragment="experiencia" routerLinkActive="current" [routerLinkActiveOptions]="matchOptions" ariaCurrentWhenActive="location" (click)="close()">Experiencia</a>
+      <a routerLink="/" fragment="tecnologias" routerLinkActive="current" [routerLinkActiveOptions]="matchOptions" ariaCurrentWhenActive="location" (click)="close()">Tecnologías</a>
+      <a routerLink="/" fragment="formacion" routerLinkActive="current" [routerLinkActiveOptions]="matchOptions" ariaCurrentWhenActive="location" (click)="close()">Formación</a>
+      <a class="btn btn-primary" routerLink="/" fragment="contacto" routerLinkActive="current" [routerLinkActiveOptions]="matchOptions" ariaCurrentWhenActive="location" (click)="close()">
         Hablemos <span aria-hidden="true">↗</span>
       </a>
     </div>

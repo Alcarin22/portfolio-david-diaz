@@ -1,12 +1,12 @@
-<section id="contacto" class="section">
+<section tabindex="-1" id="contacto" class="section" aria-labelledby="contact-title">
   <div class="container">
     <div class="section-head">
-      <div><span class="eyebrow">06 / Contacto</span><h2>Hablemos de tu idea.</h2></div>
-      <p>Cuéntame qué tienes en mente. Puedes contactar conmigo por correo, WhatsApp o Discord.</p>
+      <div><span class="eyebrow">06 / Contacto</span><h2 id="contact-title">Hablemos.</h2></div>
+      <p>¿Una oportunidad profesional, una colaboración o un proyecto? Puedes contactar conmigo por correo, WhatsApp o Discord.</p>
     </div>
     <div class="contact-layout">
-      <form class="contact-form" [formGroup]="form" (submit)="submit($event)" (input)="prepared.set(false)" novalidate aria-labelledby="contact-form-title">
-        <h3 id="contact-form-title">Cuéntame tu proyecto</h3>
+      <form class="contact-form" [formGroup]="form" (submit)="submit($event)" (input)="prepared.set(false); validationError.set(false)" novalidate aria-labelledby="contact-form-title">
+        <h3 id="contact-form-title">Cuéntame en qué puedo ayudarte</h3>
         <p class="form-intro">Los cuatro campos son obligatorios.</p>
         <div class="contact-fields-row">
           <div class="contact-field"><label for="contact-name">Tu nombre</label><input id="contact-name" type="text" formControlName="name" autocomplete="name" placeholder="¿Cómo te llamas?" maxlength="100" required [attr.aria-invalid]="invalid('name')" [attr.aria-describedby]="invalid('name') ? 'name-error' : null">@if(invalid('name')){<span class="field-error" id="name-error">Escribe tu nombre.</span>}</div>
@@ -15,7 +15,7 @@
         <div class="contact-field"><label for="contact-subject">Asunto</label><input id="contact-subject" type="text" formControlName="subject" placeholder="¿En qué puedo ayudarte?" maxlength="150" required [attr.aria-invalid]="invalid('subject')" [attr.aria-describedby]="invalid('subject') ? 'subject-error' : null">@if(invalid('subject')){<span class="field-error" id="subject-error">Escribe el asunto de tu consulta.</span>}</div>
         <div class="contact-field"><label for="contact-message">Mensaje</label><textarea id="contact-message" formControlName="message" rows="6" placeholder="Cuéntame tu idea, qué necesitas y cualquier detalle que ayude a entender el proyecto." maxlength="3000" required [attr.aria-invalid]="invalid('message')" [attr.aria-describedby]="invalid('message') ? 'message-error' : null"></textarea>@if(invalid('message')){<span class="field-error" id="message-error">Escribe un mensaje.</span>}</div>
         <div class="contact-submit"><button class="btn btn-primary" type="submit">Continuar por correo <span aria-hidden="true">↗</span></button><p>Se abrirá tu aplicación de correo con el mensaje preparado para que puedas revisarlo y enviarlo.</p></div>
-        <div class="form-feedback" role="status" aria-live="polite">@if(prepared()){<p>Si se ha abierto tu aplicación de correo, confirma allí el envío. Si no se abre, puedes copiar el mensaje y escribirme a <a [href]="'mailto:' + email">{{email}}</a>.</p>}</div>
+        <div class="form-feedback" role="status" aria-live="polite">@if(validationError()){<p>Revisa los campos indicados antes de continuar.</p>}@if(prepared()){<p>Si se ha abierto tu aplicación de correo, confirma allí el envío. Si no se abre, puedes copiar el mensaje y escribirme a <a [href]="'mailto:' + email">{{email}}</a>.</p>}</div>
       </form>
       <aside class="contact-info" aria-labelledby="contact-info-title">
         <span class="eyebrow">Contacto directo</span><h3 id="contact-info-title">David Díaz Guerra</h3><p class="contact-profession">Desarrollador web full stack</p>

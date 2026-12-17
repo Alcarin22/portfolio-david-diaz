@@ -1,26 +1,13 @@
-<section id="experiencia" class="section">
+<section tabindex="-1" id="experiencia" class="section" aria-labelledby="experience-title">
   <div class="container">
     <div class="section-head">
       <div>
         <span class="eyebrow">03 / Experiencia</span>
-        <h2>Mi recorrido profesional.</h2>
+        <h2 id="experience-title">Experiencia profesional.</h2>
       </div>
-      <p>Experiencia en desarrollo de aplicaciones, CRM y operación de servicios digitales.</p>
+      <p>Más de cinco años de experiencia en desarrollo de aplicaciones, CRM y operación de servicios digitales.</p>
     </div>
 
-    @for (item of items; track item.title) {
-      <article class="timeline-item">
-        <span class="timeline-date">{{ item.date }}</span>
-        <div>
-          <h3>{{ item.title }}</h3>
-          <p>{{ item.subtitle }}</p>
-          <ul>
-            @for (point of item.points; track point) {
-              <li>{{ point }}</li>
-            }
-          </ul>
-        </div>
-      </article>
-    }
+    <app-career-timeline [items]="items" label="Trayectoria profesional" />
   </div>
 </section>

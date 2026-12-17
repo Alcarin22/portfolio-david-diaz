@@ -25,3 +25,12 @@
 .hero{background:var(--bg)}
 .project-cover,.project-cover.racing{background:linear-gradient(135deg,#282828,#191919)}
 .editor-status{background:#202020;color:#bfbfbf}
+
+/* Fase 4: accesibilidad y navegación. */
+.skip { color: #101010; font-weight: 650; border-radius: 6px; }
+.skip:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+main[tabindex="-1"]:focus, section[tabindex="-1"]:focus { outline: none; }
+@media (max-width: 1000px) { html { scroll-padding-top: 90px; } }
+@media (prefers-reduced-motion: reduce) {
+  .btn:hover { transform: none; }
+}
