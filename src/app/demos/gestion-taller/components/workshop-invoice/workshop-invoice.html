@@ -1,0 +1,388 @@
+<section class="invoice-page min-h-screen px-6 py-6 text-[var(--text-primary)] lg:px-8">
+  <div class="mx-auto max-w-6xl space-y-6">
+
+    <div>
+      <h1 id="demo-step-heading" tabindex="-1" class="text-3xl font-bold">Crear facturación</h1>
+      <p class="text-[var(--text-secondary)]">
+        Añade servicios y productos a la facturación actual y genera las facturas necesarias al finalizar.
+      </p>
+    </div>
+
+    <div class="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-card)] p-5 shadow-xl">
+      <label for="invoice-field-1" class="mb-2 block text-sm text-[var(--text-secondary)]">Tipo de factura</label>
+      <select id="invoice-field-1"
+        [(ngModel)]="tipoSeleccionado"
+        (ngModelChange)="onTipoFacturaChange()"
+        class="w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] px-4 py-3 text-[var(--text-primary)] outline-none"
+      >
+        <option value="">Seleccione una opción</option>
+        @for (tipo of tipos; track tipo) {
+          <option [value]="tipo">{{ tipo }}</option>
+        }
+      </select>
+    </div>
+
+    @if (tipoSeleccionado) {
+      <div class="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-card)] p-5 shadow-xl">
+        <div class="mb-5">
+          <h2 class="text-xl font-bold">{{ tipoSeleccionado }}</h2>
+          <p class="text-sm text-[var(--text-secondary)]">
+            Completa los datos y añádelo a la facturación actual.
+          </p>
+        </div>
+
+        @if (tipoSeleccionado === 'Reparación') {
+          <div class="grid gap-4">
+            <div>
+              <label for="invoice-field-2" class="mb-2 block text-sm text-[var(--text-secondary)]">Tipo de reparación</label>
+              <select id="invoice-field-2"
+                [(ngModel)]="gravedad"
+                class="w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] px-4 py-3 text-[var(--text-primary)] outline-none"
+              >
+                <option value="">Seleccione una opción</option>
+                @for (r of reparaciones; track r.id) {
+                  <option [value]="r.tipo">{{ r.tipo }}</option>
+                }
+              </select>
+            </div>
+
+            <label class="flex items-center gap-3">
+              <input type="checkbox" [(ngModel)]="grua"  />
+              <span>Grúa (+600$)</span>
+            </label>
+
+            <label class="flex items-center gap-3">
+              <input type="checkbox" [(ngModel)]="convenio"  />
+              <span>Convenio (-20%)</span>
+            </label>
+          </div>
+        }
+
+        @if (tipoSeleccionado === 'Items') {
+          <div class="grid gap-4">
+            <div>
+              <label for="invoice-field-3" class="mb-2 block text-sm text-[var(--text-secondary)]">Item</label>
+              <select id="invoice-field-3"
+                [(ngModel)]="item" (ngModelChange)="onItemChange()"
+                class="w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] px-4 py-3 text-[var(--text-primary)] outline-none"
+              >
+                <option value="">Seleccione un item</option>
+                @for (i of itemsDisponibles; track i.id) {
+                  <option [value]="i.nombre">{{ i.nombre }}</option>
+                }
+              </select>
+            </div>
+
+            <div>
+              <label for="invoice-field-4" class="mb-2 block text-sm text-[var(--text-secondary)]">Cantidad</label>
+              <input id="invoice-field-4"
+                type="number"
+                min="1" [max]="maxQuantity" step="1"
+                [(ngModel)]="cantidad"
+                class="w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] px-4 py-3 text-[var(--text-primary)] outline-none"
+              />
+            </div>
+
+            <label class="flex items-center gap-3">
+              <input
+                type="checkbox"
+                [(ngModel)]="lspd" [disabled]="!permiteLspd"
+              />
+              <span>LSPD 500$ (solo kit de reparación)</span>
+            </label>
+          </div>
+        }
+
+        @if (tipoSeleccionado === 'Tasación') {
+          <p class="appraisal-note">Tarifas de tasación provisionales para la demo. Utiliza únicamente datos ficticios.</p>
+          <div class="grid gap-4">
+            <div>
+              <label for="invoice-field-5" class="mb-2 block text-sm text-[var(--text-secondary)]">Matrícula</label>
+              <input id="invoice-field-5"
+                type="text"
+                [(ngModel)]="matricula" maxlength="20" placeholder="DEMO123" autocomplete="off"
+                class="w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] px-4 py-3 text-[var(--text-primary)] outline-none"
+              />
+            </div>
+
+            <div>
+              <label for="invoice-field-6" class="mb-2 block text-sm text-[var(--text-secondary)]">Modelo</label>
+              <input id="invoice-field-6"
+                type="text"
+                [(ngModel)]="modelo" maxlength="80" placeholder="Modelo ficticio" autocomplete="off"
+                class="w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] px-4 py-3 text-[var(--text-primary)] outline-none"
+              />
+            </div>
+
+            <div>
+              <label for="invoice-field-7" class="mb-2 block text-sm text-[var(--text-secondary)]">Estado</label>
+              <select id="invoice-field-7"
+                [(ngModel)]="estado"
+                class="w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] px-4 py-3 text-[var(--text-primary)] outline-none"
+              >
+                @for (t of tasacionPrecios; track t.id) {
+                  <option [value]="t.estado">{{ t.estado }}</option>
+                }
+              </select>
+            </div>
+
+            <div>
+              <label for="invoice-field-8" class="mb-2 block text-sm text-[var(--text-secondary)]">Otros</label>
+              <textarea id="invoice-field-8"
+                [(ngModel)]="otros" maxlength="300"
+                class="min-h-28 w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] px-4 py-3 text-[var(--text-primary)] outline-none"
+              ></textarea>
+            </div>
+          </div>
+        }
+
+        @if (tipoSeleccionado === 'Full Tuning') {
+          <div class="grid gap-4">
+            <div>
+              <label for="invoice-field-9" class="mb-2 block text-sm text-[var(--text-secondary)]">Matrícula</label>
+              <input id="invoice-field-9"
+                type="text"
+                [(ngModel)]="matricula" maxlength="20" placeholder="DEMO123" autocomplete="off"
+                class="w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] px-4 py-3 text-[var(--text-primary)] outline-none"
+              />
+            </div>
+
+            <div>
+              <label for="invoice-field-10" class="mb-2 block text-sm text-[var(--text-secondary)]">Categoría</label>
+              <select id="invoice-field-10"
+                [(ngModel)]="categoria"
+                class="w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] px-4 py-3 text-[var(--text-primary)] outline-none"
+              >
+                <option value="">Seleccione una categoría</option>
+                @for (ft of fullTuningDisponibles; track ft.id) {
+                  <option [value]="ft.categoria">{{ ft.categoria }}</option>
+                }
+              </select>
+            </div>
+
+            <label class="flex items-center gap-3">
+              <input type="checkbox" [(ngModel)]="convenio"  />
+              <span>Convenio (-20%)</span>
+            </label>
+          </div>
+        }
+
+        @if (tipoSeleccionado === 'Tuneo') {
+          <div class="grid gap-4">
+            <div>
+              <label for="invoice-field-11" class="mb-2 block text-sm text-[var(--text-secondary)]">Matrícula</label>
+              <input id="invoice-field-11"
+                type="text"
+                [(ngModel)]="tuneoPlate" maxlength="20" placeholder="DEMO123" autocomplete="off"
+                class="w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] px-4 py-3 text-[var(--text-primary)] outline-none"
+              />
+            </div>
+
+            <div>
+              <label for="invoice-field-12" class="mb-2 block text-sm text-[var(--text-secondary)]">Categoría</label>
+              <select id="invoice-field-12"
+                [(ngModel)]="categoria"
+                class="w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] px-4 py-3 text-[var(--text-primary)] outline-none"
+              >
+                <option value="">Seleccione una categoría</option>
+                @for (ft of fullTuningDisponibles; track ft.id) {
+                  <option [value]="ft.categoria">{{ ft.categoria }}</option>
+                }
+              </select>
+              <p class="mt-2 text-xs text-[var(--text-secondary)]">
+                Solo es obligatoria si seleccionas alguna mejora de rendimiento.
+              </p>
+            </div>
+
+            <div>
+              <label class="mb-2 block text-sm text-[var(--text-secondary)]">Mejoras de rendimiento</label>
+
+              <div class="grid gap-2 md:grid-cols-2">
+                @for (opcion of tuneoRendimientoOpciones; track opcion) {
+                  <label class="flex items-center gap-3 rounded-xl border border-[var(--border-color)] bg-[var(--bg-hover)] px-4 py-3">
+                    <input
+                      type="checkbox"
+                      [checked]="isTuneoSelected(opcion)"
+                      (change)="toggleTuneoItem(opcion, $any($event.target).checked)"
+                    />
+                    <span>{{ opcion }}</span>
+                  </label>
+                }
+              </div>
+            </div>
+
+            <div>
+              <label class="mb-2 block text-sm text-[var(--text-secondary)]">Piezas estéticas</label>
+
+              <div class="grid gap-2 md:grid-cols-2">
+                @for (opcion of tuneoEsteticaOpciones; track opcion) {
+                  <label class="flex items-center gap-3 rounded-xl border border-[var(--border-color)] bg-[var(--bg-hover)] px-4 py-3">
+                    <input
+                      type="checkbox"
+                      [checked]="isTuneoSelected(opcion)"
+                      (change)="toggleTuneoItem(opcion, $any($event.target).checked)"
+                    />
+                    <span>{{ opcion }}</span>
+                  </label>
+                }
+              </div>
+            </div>
+
+            <label class="flex items-center gap-3">
+              <input type="checkbox" [(ngModel)]="convenio"  />
+              <span>Convenio (-20%)</span>
+            </label>
+          </div>
+        }
+
+        <div class="mt-6 rounded-xl bg-[var(--bg-hover)] p-6 text-center">
+          <p class="text-sm text-[var(--text-secondary)]">Importe del elemento</p>
+          <p class="invoice-amount text-3xl font-bold text-[var(--brand-primary)]">
+            {{ total | currency:'USD':'symbol':'1.0-0' }}
+          </p>
+        </div>
+
+        <div class="mt-5 flex justify-end">
+          <button
+            type="button"
+            (click)="agregarAFacturacion()" data-action="add"
+            class="rounded-xl bg-[var(--brand-primary)] px-6 py-3 font-bold text-white transition hover:-translate-y-0.5"
+          >
+            + Añadir a facturación
+          </button>
+        </div>
+      </div>
+    }
+
+    <article id="invoice-cart" class="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-card)] shadow-xl">
+      <div class="flex flex-col gap-4 border-b border-[var(--border-soft)] p-5 md:flex-row md:items-center md:justify-between">
+        <div>
+          <h2 class="text-xl font-bold">Facturación actual 🛒</h2>
+          <p class="text-sm text-[var(--text-secondary)]">
+            <b>RECORDAR PULSAR "Generar facturación" AL TERMINAR.</b><br>
+            Items se agruparán automáticamente en una única factura. Los demás tipos se generarán como facturas independientes.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap gap-3">
+          <div class="rounded-xl border border-[var(--border-color)] bg-[var(--bg-hover)] px-4 py-3">
+            <span class="block text-xs text-[var(--text-secondary)]">Elementos</span>
+            <strong>{{ cantidadElementos }}</strong>
+          </div>
+
+          <div class="rounded-xl border border-[var(--border-color)] bg-[var(--bg-hover)] px-4 py-3">
+            <span class="block text-xs text-[var(--text-secondary)]">Facturas previstas</span>
+            <strong>{{ facturasPrevistas }}</strong>
+          </div>
+        </div>
+      </div>
+
+      @if (elementosFacturacion.length > 0) {
+        <div class="divide-y divide-[var(--border-soft)]">
+          @for (elemento of elementosFacturacion; track elemento.idTemporal) {
+            <div class="flex flex-col gap-3 p-5 md:flex-row md:items-center md:justify-between">
+              <div class="min-w-0">
+                <div class="mb-1 flex flex-wrap items-center gap-2">
+                  <span class="invoice-tag rounded-full px-3 py-1 text-xs font-bold">
+                    {{ elemento.tipo }}
+                  </span>
+
+                  @if (elemento.payload.tipo === 'Items' && elemento.payload.lspd) {
+                    <span class="invoice-tag rounded-full px-3 py-1 text-xs font-bold">
+                      LSPD 500$
+                    </span>
+                  }
+
+                  @if (elemento.payload.convenio) {
+                    <span class="invoice-discount-tag rounded-full px-3 py-1 text-xs font-bold">
+                      Convenio -20%
+                    </span>
+                  }
+                </div>
+
+                <p class="font-semibold text-[var(--text-primary)]">
+                  {{ elemento.descripcion }}
+                </p>
+              </div>
+
+              <div class="flex items-center justify-between gap-4 md:justify-end">
+                <strong class="invoice-amount text-lg text-[var(--brand-primary)]">
+                  {{ elemento.total | currency:'USD':'symbol':'1.0-0' }}
+                </strong>
+
+                <button
+                  type="button"
+                  (click)="eliminarElemento(elemento.idTemporal)" data-action="remove" [attr.aria-label]="'Eliminar ' + elemento.descripcion"
+                  class="invoice-remove rounded-xl px-4 py-2 font-bold transition"
+                >
+                  Eliminar
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+
+        <div class="grid gap-4 border-t border-[var(--border-soft)] p-5 md:grid-cols-[1fr_auto] md:items-end">
+          <div>
+            <p class="text-sm text-[var(--text-secondary)]">Total conjunto</p>
+            <p class="invoice-amount text-3xl font-bold text-[var(--brand-primary)]">
+              {{ totalFacturacion | currency:'USD':'symbol':'1.0-0' }}
+            </p>
+          </div>
+
+          <div class="flex flex-col gap-3 sm:flex-row">
+            <button
+              type="button"
+              (click)="vaciarFacturacion()" data-action="clear"
+              [disabled]="enviando"
+              class="rounded-xl border border-[var(--border-color)] bg-[var(--bg-hover)] px-5 py-3 font-bold text-[var(--text-primary)] disabled:opacity-50"
+            >
+              Vaciar
+            </button>
+
+            <button
+              type="button"
+              (click)="generarFacturacion()" data-action="generate"
+              [disabled]="enviando"
+              class="rounded-xl bg-[var(--brand-primary)] px-6 py-3 font-bold text-white disabled:opacity-50"
+            >
+              {{ enviando ? 'Generando...' : 'Generar facturación' }}
+            </button>
+          </div>
+        </div>
+        @if (confirmarVaciado()) {
+          <div class="invoice-confirm" role="group" aria-label="Confirmar vaciado">
+            <p>¿Seguro que quieres vaciar la facturación actual?</p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" class="invoice-remove rounded-xl px-4 py-2 font-bold" (click)="confirmarVaciar()" data-action="confirm-clear">Sí, vaciar</button>
+              <button type="button" class="invoice-cancel rounded-xl px-4 py-2 font-bold" (click)="confirmarVaciado.set(false)">Cancelar</button>
+            </div>
+          </div>
+        }
+      } @else {
+        <div class="p-8 text-center text-[var(--text-secondary)]">
+          Todavía no has añadido ningún elemento a la facturación.
+        </div>
+      }
+      @if (lastBatch(); as batch) {
+        <div class="invoice-receipt" role="status">
+          <strong>Facturación generada correctamente</strong>
+          <p>{{ batch.invoices.length }} factura(s) · {{ batch.total | currency:'USD':'symbol':'1.0-0' }} · {{ lastInvoiceIds }}</p>
+          @if (invoiceService.persisted()) {
+            <p class="text-xs">Las facturas quedan guardadas en esta demo. El listado de Facturación llegará en la siguiente fase.</p>
+          } @else {
+            <p class="text-xs">Las facturas están en memoria. El almacenamiento local no está disponible.</p>
+          }
+        </div>
+      }
+    </article>
+
+  </div>
+  @if (feedback(); as message) {
+    <div class="invoice-toast" [class.invoice-toast-error]="message.error" [attr.role]="message.error ? 'alert' : 'status'">
+      <span class="invoice-toast-icon" aria-hidden="true">{{ message.error ? '!' : '✓' }}</span>
+      <span>{{ message.text }}</span>
+      <button type="button" class="invoice-toast-close" aria-label="Cerrar aviso" (click)="clearFeedback()">×</button>
+    </div>
+  }
+</section>

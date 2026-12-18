@@ -2,6 +2,8 @@ import { Component, OnDestroy, computed, inject, input, signal } from '@angular/
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DemoProfile } from '../../models/demo-profile';
+import { DemoInvoice } from '../../models/demo-invoice';
+import { DemoInvoiceService } from '../../services/demo-invoice.service';
 import { DemoWorkshopService, DemoShift, localDay, startOfMonth, startOfWeek, shiftMinutes } from '../../services/demo-workshop.service';
 
 @Component({
@@ -13,6 +15,7 @@ import { DemoWorkshopService, DemoShift, localDay, startOfMonth, startOfWeek, sh
 export class WorkshopDashboard implements OnDestroy {
   readonly profile = input.required<DemoProfile>();
   readonly workshop = inject(DemoWorkshopService);
+  readonly invoiceService = inject(DemoInvoiceService);
   readonly now = signal(Date.now());
   readonly feedback = signal('');
   readonly copyFallback = signal('');
@@ -23,6 +26,9 @@ export class WorkshopDashboard implements OnDestroy {
   private readonly timer = setInterval(() => this.now.set(Date.now()), 1000);
 
   private readonly personal = computed(() => this.workshop.shifts().filter(s => s.profileId === this.profile().id));
+  private readonly personalInvoices = computed(() => this.invoiceService.invoices().filter(i => i.profileId === this.profile().id));
+  private readonly weeklyInvoices = computed(() => this.invoicesSince(startOfWeek(this.now())));
+  private readonly monthlyInvoices = computed(() => this.invoicesSince(startOfMonth(this.now())));
   private readonly current = computed(() => this.workshop.activeFor(this.profile().id));
   private readonly weekly = computed(() => this.personal().filter(s => s.startedAt >= startOfWeek(this.now())));
   private readonly monthly = computed(() => this.personal().filter(s => s.startedAt >= startOfMonth(this.now())));
@@ -55,15 +61,16 @@ export class WorkshopDashboard implements OnDestroy {
   }
   get fechaFichajeTaller() { return this.fichajeTaller.fechaHoraApertura; }
   get resumenHoy() {
-    return { serviciosRealizadosHoy: this.services(this.personal().filter(s => s.startedAt >= localDay(this.now()))) };
+    const start = localDay(this.now());
+    return { serviciosRealizadosHoy: this.services(this.personal().filter(s => s.startedAt >= start)) + this.serviceCount(this.invoicesSince(start)) };
   }
   get resumenSemana() {
     const shifts = this.weekly();
     return {
       horasRegistradas: this.formatearMinutosUltimoTurno(this.minutes(shifts)),
       diasTrabajados: this.days(shifts),
-      serviciosCompletados: this.services(shifts),
-      primaEstimada: this.money(this.revenue(shifts) * .5),
+      serviciosCompletados: this.services(shifts) + this.serviceCount(this.weeklyInvoices()),
+      primaEstimada: this.money((this.revenue(shifts) + this.invoiceRevenue(this.weeklyInvoices())) * .5),
     };
   }
   get resumenMes() {
@@ -71,8 +78,11 @@ export class WorkshopDashboard implements OnDestroy {
     const mech = shifts.filter(s => s.type === 'MECANICA');
     const minutosMecanica = this.minutes(mech);
     const horas = minutosMecanica / 60;
-    const servicios = this.services(mech);
-    const facturacion = this.revenue(mech);
+    const eligible = this.monthlyInvoices().filter(i => i.tipo !== 'Items' && i.shiftId !== null &&
+      this.personal().some(s => s.id === i.shiftId && s.type === 'MECANICA' && s.startedAt <= i.createdAt &&
+        (s.endedAt === null || i.createdAt <= s.endedAt)));
+    const servicios = this.services(mech) + this.serviceCount(eligible);
+    const facturacion = this.revenue(mech) + this.invoiceRevenue(eligible);
     const objetivoServiciosHora = 2.5;
     const objetivoFacturacionHora = 6000;
     const objetivoHorasSemana = 20;
@@ -87,7 +97,7 @@ export class WorkshopDashboard implements OnDestroy {
     return {
       horasTotales: this.formatearMinutosUltimoTurno(this.minutes(shifts)),
       jornadasCompletadas: this.days(shifts.filter(s => s.endedAt !== null)),
-      serviciosRealizados: this.services(shifts),
+      serviciosRealizados: this.services(shifts) + this.serviceCount(this.monthlyInvoices()),
       rendimiento: puntuacion === null ? 'Sin evaluar' : puntuacion >= 80 ? 'Alto' : puntuacion >= 50 ? 'Medio' : 'Bajo',
       rendimientoDetalle: { puntuacion, minutosMecanica, servicios, facturacion, serviciosHora, facturacionHora, constancia,
         participacion: null as number | null, evolucionPuntos: null as number | null,
@@ -141,5 +151,10 @@ export class WorkshopDashboard implements OnDestroy {
   private days(shifts: readonly DemoShift[]) { return new Set(shifts.map(s => localDay(s.startedAt))).size; }
   private services(shifts: readonly DemoShift[]) { return shifts.reduce((sum,s) => sum + s.services,0); }
   private revenue(shifts: readonly DemoShift[]) { return shifts.reduce((sum,s) => sum + s.revenue,0); }
+  private invoicesSince(start: number): readonly DemoInvoice[] {
+    return this.personalInvoices().filter(i => i.createdAt >= start && i.createdAt <= this.now());
+  }
+  private serviceCount(invoices: readonly DemoInvoice[]) { return invoices.filter(i => i.tipo !== 'Items').length; }
+  private invoiceRevenue(invoices: readonly DemoInvoice[]) { return invoices.reduce((sum,i) => sum + i.total,0); }
   private money(value: number) { return this.demoNumber.format(Math.round(value)) + ' $'; }
 }
