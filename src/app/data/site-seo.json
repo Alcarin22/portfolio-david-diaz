@@ -37,8 +37,8 @@
     "workshopDemo": {
       "path": "/demo/fivem-gestion-taller",
       "indexable": false,
-      "title": "Demo en preparación · Gestión Taller GTA V RP",
-      "description": "Entorno de demostración de Gestión Taller GTA V RP, actualmente en preparación."
+      "title": "Demo · Gestión Taller GTA V RP",
+      "description": "Demostración de Gestión Taller GTA V RP con acceso simulado y perfiles ficticios. El panel de gestión está en preparación."
     }
   }
 }

@@ -100,15 +100,25 @@ Las competencias se agrupan en `src/app/data/tech-stack.ts` y enlazan a proyecto
 2. Ejecuta `npm run test:seo` para comprobar los metadatos generados, incluyendo la página 404 y la ausencia de duplicados.
 3. Ejecuta `npm run build`. En la salida deben existir `index.html`, `404.html`, `robots.txt`, `sitemap.xml`, `social/portfolio.png` cuatro archivos HTML en `proyectos/` y `demo/fivem-gestion-taller.html`.
 4. Prueba el menú, el acceso a Formación, el CV y el formulario con `npm start`, tanto en escritorio como en móvil.
-5. Tras publicar en Vercel, comprueba los cuatro enlaces directos de los proyectos (también recargando cada uno), la pantalla de preparación en `/demo/fivem-gestion-taller`, una dirección inexistente y `/sitemap.xml`. Si quieres, registra ese sitemap en Google Search Console.
+5. Tras publicar en Vercel, comprueba los cuatro enlaces directos de los proyectos (también recargando cada uno), el acceso simulado en `/demo/fivem-gestion-taller`, una dirección inexistente y `/sitemap.xml`. Si quieres, registra ese sitemap en Google Search Console.
 6. Si en el futuro cambia el dominio, actualiza el origen en `src/app/data/site-seo.json` y los enlaces equivalentes de `src/index.html` (incluido el JSON-LD), además de la imagen social. Para nuevos proyectos, añade su ficha a `projects.ts` y una entrada SEO con la misma ruta y clave en `site-seo.json`.
 
 Verificación de esta entrega: compilación estática Angular de aplicación y especificaciones con `ngc --noEmit`, prueba Node de generación SEO, y renderizado de componentes y navegación real del Router en un DOM de prueba. La compilación de producción con esbuild y la prueba visual en navegador real quedan pendientes: el directorio de dependencias de origen contiene binarios nativos de Windows y el entorno de revisión ejecuta Linux. Deben comprobarse en el entorno local y en el despliegue de Vercel.
 
 ## Demo de Gestión Taller: acceso inicial
 
-La página del caso de estudio de Gestión Taller incluye una sección «Demostración» al final, antes de los enlaces de regreso. En ella, el botón «Ver demo» lleva a `/demo/fivem-gestion-taller`. La pantalla provisional está bajo `src/app/demos/gestion-taller/pages/demo-entry/`, preparada para sustituirse por el acceso simulado más adelante. Se ha eliminado la antigua redirección a la ficha y el posprocesado genera su HTML para Vercel. Mientras esté en preparación, la página lleva `noindex` y no se incluye en el sitemap.
+La página del caso de estudio de Gestión Taller incluye una sección «Demostración» al final, antes de los enlaces de regreso. En ella, el botón «Ver demo» lleva a `/demo/fivem-gestion-taller`. La pantalla de acceso simulado está bajo `src/app/demos/gestion-taller/pages/demo-entry/`. Se ha eliminado la antigua redirección a la ficha y el posprocesado genera su HTML para Vercel. La página de la demo lleva `noindex` y no se incluye en el sitemap.
 
 La tarjeta de la portada y los botones de la cabecera del caso de estudio quedan sin accesos a la demo. La futura galería de capturas se podrá incorporar antes de «Ver demo» en la sección Demostración.
 
-No se ha incorporado autenticación, ni se solicita una cuenta real de Discord. La aplicación original y el resto de los proyectos se mantienen sin cambios.
+## Demo de Gestión Taller: simulación de Discord OAuth2 (D2)
+
+- `demo-entry` reutiliza el diseño original del acceso del taller, facilitado en su frontend: fondo, logotipo, tarjeta y botón «Iniciar sesión con Discord». Añade debajo un selector de perfiles (Administrador por defecto) y un aviso de demostración. Al pulsar el botón se inicia directamente la sesión local, sin pantalla de consentimiento ni conexión con Discord.
+- Los recursos originales `LSCRedondo.png` y `bg_mechanic.png` se encuentran en `public/demos/gestion-taller/assets/`, aislados de los recursos del portfolio.
+- `models/demo-profile.ts` define exclusivamente perfiles ficticios de administrador, encargado y empleado.
+- `services/demo-auth.service.ts` mantiene la sesión local mediante señales y guarda solo el identificador de perfil bajo `portfolio.demo.gestion-taller.session.v1` en localStorage. Valida el valor leído contra los perfiles ficticios y, si el almacenamiento no está disponible, utiliza memoria.
+- Cambiar el selector no crea una sesión hasta pulsar el botón; cerrar sesión elimina la clave propia sin modificar otros datos del navegador. La ruta sigue siendo la misma, por lo que también funciona en una recarga de Vercel sin nuevas reglas.
+- Es una simulación del flujo, no una autenticación ni una autorización real. No se piden datos personales, no se usan claves, tokens OAuth ni JWT, ni se contacta con Discord, Java o SQL.
+- La vista posterior solo confirma el perfil local; el panel y sus funcionalidades se implementarán más adelante. Los roles deben entenderse como perfiles ficticios. La aplicación original y los demás proyectos no se modifican.
+
+Prueba: entra desde el caso de estudio, selecciona un tipo de acceso debajo de «Iniciar sesión con Discord» y pulsa el botón. Recarga la página para comprobar la persistencia, cierra sesión y repite con los otros perfiles. Ejecuta `npm run test:seo` y `npm run build` antes de publicar.

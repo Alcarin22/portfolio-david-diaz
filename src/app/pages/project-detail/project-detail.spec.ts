@@ -5,6 +5,7 @@ import { TestBed } from '@angular/core/testing';
 import { routes } from '../../app.routes';
 import { ProjectDetail } from './project-detail';
 import { DemoEntry } from '../../demos/gestion-taller/pages/demo-entry/demo-entry';
+import { DemoAuthService } from '../../demos/gestion-taller/services/demo-auth.service';
 
 describe('ProjectDetail', () => {
   beforeEach(() => {
@@ -53,8 +54,9 @@ describe('ProjectDetail', () => {
 
   it('opens the dedicated demo route and offers a link back to the case study', async () => {
     const harness = await RouterTestingHarness.create();
+    TestBed.inject(DemoAuthService).logout();
     await harness.navigateByUrl('/demo/fivem-gestion-taller', DemoEntry);
-    expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe('Demo en preparación.');
+    expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe('Acceso a la demo');
     expect(harness.routeNativeElement?.querySelector('a[href="/proyectos/fivem-gestion-taller"]')).toBeTruthy();
   });
 

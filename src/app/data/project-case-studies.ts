@@ -56,7 +56,7 @@ export const CASE_STUDIES: Partial<Record<ProjectKey, CaseStudy>> = {
       { title: 'Evolución y consulta de registros', description: 'Los filtros y la paginación ayudan a consultar los históricos sin mostrar todos los registros en una única vista.' },
     ],
     outcomeTitle: 'Resultado y acceso',
-    outcome: 'El proyecto reúne varios procesos de gestión en una misma aplicación destinada al uso interno de la comunidad. Su código fuente es público en GitHub. La demo pública está en preparación y no se muestran datos operativos reales del taller en este portfolio.',
+    outcome: 'El proyecto reúne varios procesos de gestión en una misma aplicación destinada al uso interno de la comunidad. Su código fuente es público en GitHub. La demo pública dispone de un acceso simulado; los módulos de gestión se incorporarán progresivamente. No se muestran datos operativos reales del taller.',
   },
   preciatlas: {
     context: 'PreciAtlas nace como proyecto final del Ciclo Formativo de Grado Superior en Desarrollo de Aplicaciones Web (DAW). Comparar un mismo producto entre distintos comercios obliga a consultar precios dispersos y dificulta identificar ofertas reales respecto a las variaciones habituales.',

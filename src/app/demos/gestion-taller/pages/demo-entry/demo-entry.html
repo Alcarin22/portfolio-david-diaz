@@ -1,25 +1,55 @@
-<app-navbar />
-
-<main id="contenido" tabindex="-1" class="detail demo-entry">
-  <div class="container">
-    <a class="text-link back-link" routerLink="/proyectos/fivem-gestion-taller">
+<main id="contenido" tabindex="-1" class="login-container">
+  <div class="background" aria-hidden="true"></div>
+  <div class="overlay" aria-hidden="true"></div>
+  <div class="content">
+    <a class="back-link" routerLink="/proyectos/fivem-gestion-taller">
       <span aria-hidden="true">←</span> Volver al proyecto
     </a>
 
-    <section class="demo-intro" aria-labelledby="demo-heading">
-      <p class="eyebrow">Gestión Taller GTA V RP</p>
-      <h1 id="demo-heading">Demo en preparación.</h1>
-      <p class="lead">
-        La versión de demostración todavía no está disponible. Podrás explorar la aplicación
-        con datos ficticios, sin necesidad de acceder al taller real.
-      </p>
-      <div class="actions">
-        <a class="btn btn-primary" routerLink="/proyectos/fivem-gestion-taller">
-          Volver al caso de estudio <span aria-hidden="true">↗</span>
-        </a>
-      </div>
-    </section>
+    @if (auth.profile(); as profile) {
+      <section class="login-card session-card" aria-labelledby="demo-step-heading">
+        <div class="session-status">Sesión simulada activa</div>
+        <h1 id="demo-step-heading" tabindex="-1">Acceso completado</h1>
+        <p>Has iniciado sesión en la demostración con el siguiente perfil.</p>
+
+        <div class="session-profile">
+          <span class="profile-avatar" aria-hidden="true">{{ profile.initials }}</span>
+          <div class="profile-text">
+            <strong>{{ profile.role }}</strong>
+            <span class="profile-username">{{ profile.username }}</span>
+          </div>
+        </div>
+
+        <div class="auth-note">
+          <strong>Panel del taller en preparación</strong>
+          <p>El acceso simulado ya funciona. Los módulos de gestión se incorporarán en las siguientes etapas.</p>
+          @if (!auth.persisted()) {
+            <p class="feedback" role="status">El almacenamiento local no está disponible; esta sesión solo se mantiene mientras la página siga abierta.</p>
+          }
+        </div>
+
+        <button type="button" class="login-btn logout-btn" (click)="logout()">Cerrar sesión</button>
+      </section>
+    } @else {
+      <section class="login-card" aria-labelledby="demo-step-heading">
+        <h1 id="demo-step-heading" class="sr-only">Acceso a la demo</h1>
+        <img src="/demos/gestion-taller/assets/LSCRedondo.png" class="logo" width="180" height="180" alt="Logo Taller">
+
+        <button id="demo-login-button" type="button" class="login-btn"
+          (click)="loginWithDiscord()" aria-describedby="demo-note">Iniciar sesión con Discord</button>
+
+        <div class="profile-selector">
+          <label for="demo-profile">Tipo de acceso</label>
+          <select #profileSelector id="demo-profile" (change)="selectProfile(profileSelector.value)">
+            @for (profile of auth.profiles; track profile.id) {
+              <option [value]="profile.id" [selected]="selected() === profile.id">{{ profile.role }}</option>
+            }
+          </select>
+        </div>
+
+        <p id="demo-note" class="demo-note">Entorno de demostración · Sin conexión a Discord</p>
+        @if (notice()) { <p class="feedback" role="status">{{ notice() }}</p> }
+      </section>
+    }
   </div>
 </main>
-
-<app-footer />
