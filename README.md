@@ -119,6 +119,18 @@ La tarjeta de la portada y los botones de la cabecera del caso de estudio quedan
 - `services/demo-auth.service.ts` mantiene la sesión local mediante señales y guarda solo el identificador de perfil bajo `portfolio.demo.gestion-taller.session.v1` en localStorage. Valida el valor leído contra los perfiles ficticios y, si el almacenamiento no está disponible, utiliza memoria.
 - Cambiar el selector no crea una sesión hasta pulsar el botón; cerrar sesión elimina la clave propia sin modificar otros datos del navegador. La ruta sigue siendo la misma, por lo que también funciona en una recarga de Vercel sin nuevas reglas.
 - Es una simulación del flujo, no una autenticación ni una autorización real. No se piden datos personales, no se usan claves, tokens OAuth ni JWT, ni se contacta con Discord, Java o SQL.
-- La vista posterior solo confirma el perfil local; el panel y sus funcionalidades se implementarán más adelante. Los roles deben entenderse como perfiles ficticios. La aplicación original y los demás proyectos no se modifican.
+- Los roles deben entenderse como perfiles ficticios. La aplicación original y los demás proyectos no se modifican.
 
 Prueba: entra desde el caso de estudio, selecciona un tipo de acceso debajo de «Iniciar sesión con Discord» y pulsa el botón. Recarga la página para comprobar la persistencia, cierra sesión y repite con los otros perfiles. Ejecuta `npm run test:seo` y `npm run build` antes de publicar.
+
+## Demo de Gestión Taller: dashboard y navegación (D3)
+
+Se reutilizan el menú lateral, la paleta clara/oscura y la plantilla del dashboard del frontend original, con las variables de tema encapsuladas en la demo. El modo día es el predeterminado. El logo procede de los recursos originales y las identidades se representan por iniciales ficticias, sin avatares externos.
+
+- `components/workshop-shell/`: estructura de la aplicación, menú, perfil, cambio de tema, enlace de regreso al portfolio y cierre de sesión. El parámetro `modulo` conserva la navegación en el historial sin crear nuevas rutas de Vercel. Los módulos pendientes muestran un estado de preparación explícito.
+- `components/workshop-dashboard/`: fichaje de inicio/fin, contador de tiempo, copiado de datos de turno, actividad de apertura/cierre del taller, resúmenes de hoy/semana/mes y desglose de rendimiento.
+- `services/demo-workshop.service.ts`: persistencia local de turnos ficticios y tema en las claves `portfolio.demo.gestion-taller.workshop.v1` y `portfolio.demo.gestion-taller.theme.v1`. Si el almacenamiento está bloqueado, los cambios funcionan en memoria.
+- Los perfiles son independientes, y un turno activo se mantiene al cerrar sesión o cambiar de módulo. El taller está abierto si hay algún perfil fichado. Los datos históricos se generan en la primera visita; no se utilizan datos de empleados reales.
+- Permisos provisionales de demostración: Administración solo aparece para Administrador; Administrador y Encargado pueden seleccionar fichaje de Seguridad, Empleado solo de Mecánica. No constituyen controles de seguridad reales.
+- Prima estimada del 50 % de la facturación ficticia y rendimiento ilustrativo con objetivos de 2,5 servicios/h, 6.000 $/h y 20 h/semana; pesos 40/35/25. No representan la fórmula real del backend. Los servicios históricos son ficticios; el flujo de facturación y sus cálculos se incorporarán en otra fase.
+- Prueba los tres perfiles, inicia y finaliza un turno, recarga para comprobar su persistencia, cambia de tema y navega por el menú. Las secciones distintas de Inicio aún no son operativas.

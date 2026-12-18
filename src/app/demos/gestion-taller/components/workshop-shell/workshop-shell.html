@@ -1,0 +1,72 @@
+<div class="demo-workshop" [class.dark-mode]="workshop.dark()">
+  <aside class="sidebar" aria-label="Navegación del taller">
+    <div class="logo-container">
+      <a routerLink="/demo/fivem-gestion-taller" aria-label="Inicio de LSC Central" (click)="mobileMenuOpen.set(false)">
+        <img src="/demos/gestion-taller/assets/LSCRedondo.png" alt="LSC Logo" width="82" height="82" class="logo">
+      </a>
+      <button type="button" class="mobile-menu-toggle" (click)="mobileMenuOpen.update(open => !open)"
+        [attr.aria-expanded]="mobileMenuOpen()" aria-controls="workshop-menu">Menú {{ mobileMenuOpen() ? '−' : '+' }}</button>
+    </div>
+
+    <nav id="workshop-menu" class="menu" [class.mobile-open]="mobileMenuOpen()" aria-label="Módulos">
+      @for (module of modules(); track module.id) {
+        <a routerLink="/demo/fivem-gestion-taller"
+          [queryParams]="module.id === 'dashboard' ? {} : { modulo: module.id }"
+          [class.active]="activeModule().id === module.id"
+          [attr.aria-current]="activeModule().id === module.id ? 'page' : null"
+          (click)="mobileMenuOpen.set(false)">
+          <span class="icon" aria-hidden="true">{{ module.icon }}</span>
+          <span>{{ module.title }}</span>
+        </a>
+      }
+    </nav>
+
+    <div class="demo-controls">
+      <a class="project-return" routerLink="/proyectos/fivem-gestion-taller">← Volver al proyecto</a>
+      <div class="theme-toggle">
+        <button type="button" (click)="workshop.toggleTheme()"
+          [attr.aria-label]="workshop.dark() ? 'Activar modo día' : 'Activar modo noche'"
+          [title]="workshop.dark() ? 'Cambiar a modo día' : 'Cambiar a modo noche'">
+          <span aria-hidden="true">{{ workshop.dark() ? '☀️' : '🌙' }}</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="profile">
+      <div class="profile-info">
+        <span class="avatar" aria-hidden="true">{{ profile().initials }}</span>
+        <div class="user-data">
+          <div class="name">{{ profile().username }}</div>
+          <div class="role">{{ profile().role }}</div>
+        </div>
+      </div>
+      <button class="logout-btn" type="button" aria-label="Cerrar sesión" title="Cerrar sesión" (click)="logoutRequested.emit()">↩</button>
+    </div>
+  </aside>
+
+  <main id="contenido" tabindex="-1" class="main-content">
+    <div class="demo-banner">
+      <span>Entorno de demostración · Datos ficticios</span>
+      @if (!auth.persisted() || !workshop.persisted()) {
+        <span role="status">Almacenamiento local no disponible. Los cambios pueden perderse al recargar.</span>
+      }
+    </div>
+
+    @if (unavailable()) {
+      <p class="module-notice" role="status">Este módulo no está disponible para el perfil seleccionado.</p>
+    }
+
+    @if (activeModule().id === 'dashboard') {
+      <app-workshop-dashboard [profile]="profile()" />
+    } @else {
+      <section class="module-placeholder">
+        <div class="module-placeholder-card">
+          <span class="module-icon" aria-hidden="true">{{ activeModule().icon }}</span>
+          <h1 id="demo-step-heading" tabindex="-1">{{ activeModule().title }}</h1>
+          <p>Este módulo está en preparación. Mientras tanto, puedes explorar el dashboard y probar los fichajes.</p>
+          <a class="module-back" routerLink="/demo/fivem-gestion-taller">Volver a Inicio</a>
+        </div>
+      </section>
+    }
+  </main>
+</div>

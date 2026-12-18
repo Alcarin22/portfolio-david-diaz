@@ -1,0 +1,97 @@
+/* Paleta original del taller, aislada del portfolio. */
+.demo-workshop {
+  /* Fondos */
+  --bg-main: #e7ebef;
+  --bg-surface: #ffffff;
+  --bg-card: #ffffff;
+  --bg-card-secondary: #edf1f4;
+  --bg-hover: #f4f6f8;
+
+  /* Branding LSC */
+  --brand-primary: #003366;
+  --brand-primary-hover: #004a8f;
+  --brand-primary-dark: #00264d;
+  --brand-primary-soft: #dce8f3;
+  --brand-primary-soft-hover: #ceddea;
+
+  /* Grises */
+  --gray-dark: #2b2f33;
+  --gray-medium: #5e6872;
+  --gray-soft: #8b949d;
+
+  /* Texto */
+  --text-primary: #1e2328;
+  --text-secondary: #68717a;
+  --text-muted: #8a949e;
+  --text-inverse: #ffffff;
+
+  /* Bordes */
+  --border-color: #c8d0d8;
+  --border-soft: #dce2e7;
+
+  /* Estados */
+  --success: #16875d;
+  --success-soft: #e4f4ed;
+  --danger: #c7434d;
+  --danger-soft: #f9e7e9;
+  --warning: #c58a22;
+  --warning-soft: #fbf1df;
+
+  /* Sombras */
+  --shadow-soft: 0 8px 24px rgba(31, 41, 55, 0.10);
+  --shadow-card: 0 12px 30px rgba(31, 41, 55, 0.13);
+  --shadow-brand: 0 10px 24px rgba(0, 51, 102, 0.18);
+
+  /* Radios */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 22px;
+}
+
+.demo-workshop.dark-mode {
+  color-scheme: dark;
+
+  /* Fondos */
+  --bg-main: #0b1118;
+  --bg-surface: #101821;
+  --bg-card: #17212b;
+  --bg-card-secondary: #202c37;
+  --bg-hover: #1c2935;
+
+  /* Branding LSC */
+  --brand-primary: #0b4f82;
+  --brand-primary-hover: #126ca8;
+  --brand-primary-dark: #003366;
+  --brand-primary-soft: #18364d;
+  --brand-primary-soft-hover: #20465f;
+
+  /* Grises */
+  --gray-dark: #dce3ea;
+  --gray-medium: #aeb9c4;
+  --gray-soft: #81909d;
+
+  /* Texto */
+  --text-primary: #f3f6f9;
+  --text-secondary: #aeb8c2;
+  --text-muted: #7f8d99;
+  --text-inverse: #ffffff;
+
+  /* Bordes */
+  --border-color: #2d3a47;
+  --border-soft: #25313d;
+
+  /* Estados */
+  --success: #48c995;
+  --success-soft: #143a2d;
+  --danger: #f0787f;
+  --danger-soft: #3d2025;
+  --warning: #e0ad52;
+  --warning-soft: #3b3020;
+
+  /* Sombras */
+  --shadow-soft: 0 8px 24px rgba(0, 0, 0, 0.24);
+  --shadow-card: 0 14px 34px rgba(0, 0, 0, 0.34);
+  --shadow-brand: 0 10px 24px rgba(0, 51, 102, 0.34);
+}
+

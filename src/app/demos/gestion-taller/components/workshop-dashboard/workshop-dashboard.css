@@ -1,0 +1,15 @@
+:host { display: block; min-width: 0; color: var(--text-primary); }
+:host p { color: var(--text-secondary); line-height: 1.5; }
+:host .summary-title { font-size: 1.05rem; font-weight: 600; letter-spacing: normal; line-height: 1.5; }
+:host .clock-button { font-weight: 700; color: var(--text-inverse); max-width: 100%; }
+:host .dashboard-feedback { margin-top: 12px; font-size: .85rem; }
+.copy-fallback { display: block; max-width: 380px; margin: 12px auto; text-align: left; font-size: .85rem; }
+.copy-fallback textarea { display: block; width: 100%; margin-top: 6px; padding: 8px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-card); color: var(--text-primary); resize: vertical; }
+:host input { accent-color: var(--brand-primary); }
+:host button:focus-visible, :host summary:focus-visible { outline: 3px solid var(--brand-primary); outline-offset: 3px; }
+@media (max-width: 420px) { :host section { padding-inline: 14px; } :host h1 { font-size: 2rem; } :host .clock-button { min-width: 0; width: 100%; } }
+
+:host section { min-height: calc(100dvh - 36px); }
+:host h1 { margin-bottom: 10px; }
+:host .welcome-profile { margin-bottom: 24px; }
+:host .summary-copy { margin-top: 4px; }

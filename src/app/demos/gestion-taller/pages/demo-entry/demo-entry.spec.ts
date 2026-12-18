@@ -2,14 +2,21 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { DemoEntry } from './demo-entry';
 import { DEMO_SESSION_KEY } from '../../services/demo-auth.service';
+import { DEMO_WORKSHOP_KEY, DEMO_THEME_KEY } from '../../services/demo-workshop.service';
 
 describe('DemoEntry', () => {
   beforeEach(() => {
     localStorage.removeItem(DEMO_SESSION_KEY);
+    localStorage.removeItem(DEMO_WORKSHOP_KEY);
+    localStorage.removeItem(DEMO_THEME_KEY);
     TestBed.configureTestingModule({ imports: [DemoEntry], providers: [provideRouter([])] });
   });
 
-  afterEach(() => localStorage.removeItem(DEMO_SESSION_KEY));
+  afterEach(() => {
+    localStorage.removeItem(DEMO_SESSION_KEY);
+    localStorage.removeItem(DEMO_WORKSHOP_KEY);
+    localStorage.removeItem(DEMO_THEME_KEY);
+  });
 
   it('uses the original login button and defaults to the administrator profile', () => {
     const fixture = TestBed.createComponent(DemoEntry);
@@ -23,7 +30,7 @@ describe('DemoEntry', () => {
     expect(localStorage.getItem(DEMO_SESSION_KEY)).toBeNull();
     element.querySelector<HTMLButtonElement>('#demo-login-button')!.click();
     fixture.detectChanges();
-    expect(element.querySelector('h1')?.textContent).toBe('Acceso completado');
+    expect(element.querySelector('h1')?.textContent?.trim()).toBe('Bienvenido a LSC Central');
     expect(localStorage.getItem(DEMO_SESSION_KEY)).toBe('admin');
   });
 
@@ -39,7 +46,7 @@ describe('DemoEntry', () => {
       expect(localStorage.getItem(DEMO_SESSION_KEY)).toBeNull();
       element.querySelector<HTMLButtonElement>('#demo-login-button')!.click();
       fixture.detectChanges();
-      expect(element.querySelector('h1')?.textContent).toBe('Acceso completado');
+      expect(element.querySelector('h1')?.textContent?.trim()).toBe('Bienvenido a LSC Central');
       expect(element.textContent).toContain(username);
       expect(localStorage.getItem(DEMO_SESSION_KEY)).toBe(id);
       element.querySelector<HTMLButtonElement>('.logout-btn')!.click();

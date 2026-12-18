@@ -125,30 +125,6 @@
   outline: 3px solid #aeb6ff;
   outline-offset: 3px;
 }
-.session-card { max-width: 420px; }
-.session-status { color: #a1e2b9; font-size: 12px; font-weight: 650; margin-bottom: 10px; }
-.session-card h1 { font-size: 26px; font-weight: 700; line-height: 1.2; margin-bottom: 12px; }
-.session-card p { color: #cbd5e1; font-size: 14px; line-height: 1.6; }
-.session-profile {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  text-align: left;
-  border: 1px solid rgba(255,255,255,.12);
-  background: #202630;
-  border-radius: 12px;
-  padding: 14px;
-  margin: 20px 0;
-}
-.profile-avatar { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; background: #141820; color: #aeb6ff; font-size: 13px; font-weight: 700; }
-.profile-text { display: flex; flex-direction: column; min-width: 0; gap: 3px; }
-.profile-text strong { font-size: 15px; }
-.profile-username { color: #cbd5e1; font-size: 12px; overflow-wrap: anywhere; }
-.auth-note { padding: 14px; background: rgba(10,12,18,.5); border: 1px solid rgba(255,255,255,.1); border-radius: 12px; }
-.auth-note strong { display: block; font-size: 13px; margin-bottom: 6px; }
-.auth-note p { font-size: 12px; }
-.logout-btn { margin-top: 20px; }
 @media (max-width: 380px) {
   .content { padding-inline: 16px; }
   .back-link { left: 16px; }

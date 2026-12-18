@@ -1,0 +1,41 @@
+import { Component, computed, inject, input, output, signal } from '@angular/core';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { DemoProfile } from '../../models/demo-profile';
+import { DemoAuthService } from '../../services/demo-auth.service';
+import { DemoWorkshopService } from '../../services/demo-workshop.service';
+import { WorkshopDashboard } from '../workshop-dashboard/workshop-dashboard';
+
+const MODULES = [
+  { id: 'dashboard', title: 'Inicio', icon: '🏠' },
+  { id: 'factura', title: 'Factura', icon: '🧾' },
+  { id: 'facturacion', title: 'Facturación', icon: '💳' },
+  { id: 'primas', title: 'Primas', icon: '💎' },
+  { id: 'precios', title: 'Precios', icon: '🏷️' },
+  { id: 'fichajes', title: 'Fichajes', icon: '⏱️' },
+  { id: 'convenios', title: 'Convenios', icon: '🤝' },
+  { id: 'vehiculos', title: 'Vehículos', icon: '🚗' },
+  { id: 'normativas', title: 'Normativas', icon: '📜' },
+  { id: 'manual-lsc', title: 'Manual LSC', icon: '📘' },
+  { id: 'administracion', title: 'Administración', icon: '🗂️' },
+] as const;
+
+@Component({
+  selector: 'app-workshop-shell',
+  imports: [RouterLink, WorkshopDashboard],
+  templateUrl: './workshop-shell.html',
+  styleUrls: ['./workshop-theme.css', './workshop-shell.css'],
+})
+export class WorkshopShell {
+  readonly profile = input.required<DemoProfile>();
+  readonly logoutRequested = output<void>();
+  readonly workshop = inject(DemoWorkshopService);
+  readonly auth = inject(DemoAuthService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly params = toSignal(this.route.queryParamMap, { initialValue: this.route.snapshot.queryParamMap });
+  readonly mobileMenuOpen = signal(false);
+  readonly modules = computed(() => MODULES.filter(m => m.id !== 'administracion' || this.profile().id === 'admin'));
+  readonly requestedModule = computed(() => this.params().get('modulo') ?? 'dashboard');
+  readonly activeModule = computed(() => this.modules().find(m => m.id === this.requestedModule()) ?? MODULES[0]);
+  readonly unavailable = computed(() => this.activeModule().id !== this.requestedModule());
+}
