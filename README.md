@@ -89,7 +89,7 @@ Las competencias se agrupan en `src/app/data/tech-stack.ts` y enlazan a proyecto
 
 - Cada ruta pública tiene un título, una descripción y una URL canónica propios. Los metadatos Open Graph y Twitter se actualizan al navegar con Angular. La imagen social es una ilustración de marca de 1200 × 630 px, no una captura de proyectos reales.
 - `npm run build` ejecuta `scripts/prepare-static.mjs` después del build. Genera el HTML de cada ruta a partir del index compilado, con cabeceras estáticas propias para los lectores de enlaces, y también `sitemap.xml`, `robots.txt` y `404.html`. La aplicación sigue siendo una SPA: este proceso genera metadatos estáticos, **no renderizado completo del cuerpo en servidor**.
-- `vercel.json` fija el comando de compilación y el directorio de salida, activa URLs limpias, conserva la redirección de la demo antigua e incluye cabeceras de seguridad básicas. Las rutas conocidas tienen archivos HTML físicos en la salida. No hay un comodín que redirija todo a la portada.
+- `vercel.json` fija el comando de compilación y el directorio de salida, activa URLs limpias, incluye cabeceras de seguridad básicas. Las rutas conocidas tienen archivos HTML físicos en la salida. No hay un comodín que redirija todo a la portada.
 - Los detalles de proyectos y la página de error se cargan bajo demanda; el contenido de la portada permanece disponible desde la carga inicial.
 - Formación ahora está accesible desde el menú principal. En pantallas más estrechas se activa el menú desplegable; Escape lo cierra y devuelve el foco al botón. La navegación interna y el enlace de salto al contenido gestionan el foco. El formulario enfoca el primer campo inválido y mantiene el envío mediante correo (mailto), sin fingir un envío automático.
 - El currículum público actualizado de la fase anterior se conserva sin modificaciones.
@@ -98,9 +98,17 @@ Las competencias se agrupan en `src/app/data/tech-stack.ts` y enlazan a proyecto
 
 1. Ejecuta `npm ci` si necesitas reinstalar las dependencias (no hay dependencias nuevas en esta fase).
 2. Ejecuta `npm run test:seo` para comprobar los metadatos generados, incluyendo la página 404 y la ausencia de duplicados.
-3. Ejecuta `npm run build`. En la salida deben existir `index.html`, `404.html`, `robots.txt`, `sitemap.xml`, `social/portfolio.png` y cuatro archivos HTML en `proyectos/`.
+3. Ejecuta `npm run build`. En la salida deben existir `index.html`, `404.html`, `robots.txt`, `sitemap.xml`, `social/portfolio.png` cuatro archivos HTML en `proyectos/` y `demo/fivem-gestion-taller.html`.
 4. Prueba el menú, el acceso a Formación, el CV y el formulario con `npm start`, tanto en escritorio como en móvil.
-5. Tras publicar en Vercel, comprueba los cuatro enlaces directos de los proyectos (también recargando cada uno), el enlace antiguo `/demo/fivem-gestion-taller`, una dirección inexistente y `/sitemap.xml`. Si quieres, registra ese sitemap en Google Search Console.
+5. Tras publicar en Vercel, comprueba los cuatro enlaces directos de los proyectos (también recargando cada uno), la pantalla de preparación en `/demo/fivem-gestion-taller`, una dirección inexistente y `/sitemap.xml`. Si quieres, registra ese sitemap en Google Search Console.
 6. Si en el futuro cambia el dominio, actualiza el origen en `src/app/data/site-seo.json` y los enlaces equivalentes de `src/index.html` (incluido el JSON-LD), además de la imagen social. Para nuevos proyectos, añade su ficha a `projects.ts` y una entrada SEO con la misma ruta y clave en `site-seo.json`.
 
 Verificación de esta entrega: compilación estática Angular de aplicación y especificaciones con `ngc --noEmit`, prueba Node de generación SEO, y renderizado de componentes y navegación real del Router en un DOM de prueba. La compilación de producción con esbuild y la prueba visual en navegador real quedan pendientes: el directorio de dependencias de origen contiene binarios nativos de Windows y el entorno de revisión ejecuta Linux. Deben comprobarse en el entorno local y en el despliegue de Vercel.
+
+## Demo de Gestión Taller: acceso inicial
+
+La página del caso de estudio de Gestión Taller incluye una sección «Demostración» al final, antes de los enlaces de regreso. En ella, el botón «Ver demo» lleva a `/demo/fivem-gestion-taller`. La pantalla provisional está bajo `src/app/demos/gestion-taller/pages/demo-entry/`, preparada para sustituirse por el acceso simulado más adelante. Se ha eliminado la antigua redirección a la ficha y el posprocesado genera su HTML para Vercel. Mientras esté en preparación, la página lleva `noindex` y no se incluye en el sitemap.
+
+La tarjeta de la portada y los botones de la cabecera del caso de estudio quedan sin accesos a la demo. La futura galería de capturas se podrá incorporar antes de «Ver demo» en la sección Demostración.
+
+No se ha incorporado autenticación, ni se solicita una cuenta real de Discord. La aplicación original y el resto de los proyectos se mantienen sin cambios.

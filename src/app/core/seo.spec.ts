@@ -26,6 +26,10 @@ describe('SEO por ruta', () => {
     expect(meta.getTags('property="og:title"').length).toBe(1);
     expect(document.querySelectorAll('link[rel="canonical"]').length).toBe(1);
 
+    seo.apply('workshopDemo');
+    expect(meta.getTag('name="robots"')?.content).toBe('noindex, follow');
+    expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(SITE_SEO.siteUrl + SITE_SEO.pages.workshopDemo.path);
+
     seo.apply('notFound');
     expect(meta.getTag('name="robots"')?.content).toBe('noindex, follow');
     expect(meta.getTag('property="og:url"')).toBeNull();

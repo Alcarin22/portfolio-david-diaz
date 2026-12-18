@@ -35,7 +35,7 @@ function renderPage(page) {
     `<title>${escape(page.title)}</title>`,
     ...Object.entries({
       description: page.description,
-      robots: url ? 'index, follow' : 'noindex, follow',
+      robots: url && page.indexable !== false ? 'index, follow' : 'noindex, follow',
       'twitter:card': 'summary_large_image',
       'twitter:title': page.title,
       'twitter:description': page.description,
@@ -69,7 +69,7 @@ for (const page of Object.values(site.pages)) {
   await mkdir(dirname(destination), { recursive: true });
   await writeFile(destination, renderPage(page), 'utf8');
 }
-const urls = Object.values(site.pages).filter(page => page.path !== null);
+const urls = Object.values(site.pages).filter(page => page.path !== null && page.indexable !== false);
 await writeFile(join(output, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n' +
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   urls.map(page => `  <url><loc>${escape(site.siteUrl + page.path)}</loc></url>`).join('\n') +

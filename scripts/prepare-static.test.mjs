@@ -30,6 +30,8 @@ test('genera HTML con metadatos propios, sitemap, robots y 404 sin indexar', asy
       assert.equal(doc.querySelector('meta[name="twitter:card"]').content, 'summary_large_image');
       assert.equal(doc.querySelector('base').getAttribute('href'), '/');
       const canonical = doc.querySelectorAll('link[rel="canonical"]');
+      assert.equal(doc.querySelector('meta[name="robots"]').content,
+        page.path === null || page.indexable === false ? 'noindex, follow' : 'index, follow');
       if (page.path === null) {
         assert.equal(canonical.length, 0);
         assert.equal(doc.querySelector('meta[name="robots"]').content, 'noindex, follow');
@@ -44,7 +46,7 @@ test('genera HTML con metadatos propios, sitemap, robots y 404 sin indexar', asy
     const sitemap = await readFile(join(output, 'sitemap.xml'), 'utf8');
     assert.equal((sitemap.match(/<loc>/g) ?? []).length, 5);
     assert.ok(!sitemap.includes('404') && !sitemap.includes('/demo/'));
-    for (const page of Object.values(site.pages).filter(page => page.path !== null)) {
+    for (const page of Object.values(site.pages).filter(page => page.path !== null && page.indexable !== false)) {
       assert.ok(sitemap.includes(site.siteUrl + page.path + '</loc>'));
     }
     const robots = await readFile(join(output, 'robots.txt'), 'utf8');

@@ -1,0 +1,20 @@
+:host { display: block; }
+
+.demo-entry { min-height: calc(100dvh - 100px); }
+.back-link { display: inline-flex; gap: 8px; align-items: center; }
+
+.demo-intro {
+  max-width: 760px;
+  margin: clamp(32px, 8vw, 88px) auto 0;
+  padding: clamp(24px, 5vw, 44px);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #181818;
+}
+.demo-intro h1 {
+  margin: 0 0 20px;
+  font-size: clamp(32px, 5vw, 54px);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.demo-intro .lead { font-size: 16px; }

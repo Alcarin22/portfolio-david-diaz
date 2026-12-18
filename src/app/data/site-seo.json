@@ -33,6 +33,12 @@
       "path": null,
       "title": "Página no encontrada · David Díaz Guerra",
       "description": "La página solicitada no existe. Puedes volver al portfolio profesional de David Díaz Guerra."
+    },
+    "workshopDemo": {
+      "path": "/demo/fivem-gestion-taller",
+      "indexable": false,
+      "title": "Demo en preparación · Gestión Taller GTA V RP",
+      "description": "Entorno de demostración de Gestión Taller GTA V RP, actualmente en preparación."
     }
   }
 }

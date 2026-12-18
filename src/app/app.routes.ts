@@ -17,9 +17,10 @@ export const routes: Routes = [
     title: SITE_SEO.pages[project.key].title,
   })),
   {
-    path: 'demo/fivem-gestion-taller',
-    redirectTo: 'proyectos/fivem-gestion-taller',
-    pathMatch: 'full',
+    path: SITE_SEO.pages.workshopDemo.path.slice(1),
+    loadComponent: () => import('./demos/gestion-taller/pages/demo-entry/demo-entry').then(m => m.DemoEntry),
+    title: SITE_SEO.pages.workshopDemo.title,
+    data: { seo: 'workshopDemo' },
   },
   {
     path: '**',

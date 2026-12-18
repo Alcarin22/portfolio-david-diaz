@@ -16,11 +16,12 @@ export class Seo {
     const page = SITE_SEO.pages[key];
     const url = page.path === null ? null : SITE_SEO.siteUrl + page.path;
     const image = SITE_SEO.siteUrl + SITE_SEO.image;
+    const indexable = url !== null && (!('indexable' in page) || page.indexable !== false);
 
     this.title.setTitle(page.title);
     for (const [name, content] of Object.entries({
       description: page.description,
-      robots: url ? 'index, follow' : 'noindex, follow',
+      robots: indexable ? 'index, follow' : 'noindex, follow',
       'twitter:card': 'summary_large_image',
       'twitter:title': page.title,
       'twitter:description': page.description,

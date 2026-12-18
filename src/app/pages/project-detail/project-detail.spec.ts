@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { routes } from '../../app.routes';
 import { ProjectDetail } from './project-detail';
+import { DemoEntry } from '../../demos/gestion-taller/pages/demo-entry/demo-entry';
 
 describe('ProjectDetail', () => {
   beforeEach(() => {
@@ -25,9 +26,10 @@ describe('ProjectDetail', () => {
     expect(page.textContent).toContain('Próximos pasos');
     expect(page.querySelector('.architecture-flow')?.children.length).toBe(3);
     expect(page.querySelector('a[href="/#formacion"]')).toBeTruthy();
+    expect(page.querySelector('a[href^="/demo/"]')).toBeNull();
   });
 
-  it('shows configured public repository links and does not invent a demo', async () => {
+  it('shows configured repository links and offers a demo only for the workshop', async () => {
     const harness = await RouterTestingHarness.create();
     for (const [url, repo] of [
       ['/proyectos/fivem-gestion-taller', 'https://github.com/Alcarin22/LSCCentral.OryzonRP'],
@@ -38,8 +40,22 @@ describe('ProjectDetail', () => {
       expect(page.querySelector('.case-summary')?.textContent).toContain('Mi papel');
       expect(page.querySelector('.decision-grid')?.children.length).toBeGreaterThan(0);
       expect(page.querySelector('a[href="' + repo + '"]')?.getAttribute('rel')).toContain('noopener');
-      expect(page.querySelector('.case-actions')?.textContent).not.toContain('Ver demo');
+      const demoLink = page.querySelector('a[href="/demo/fivem-gestion-taller"]');
+      expect(Boolean(demoLink)).toBe(url === '/proyectos/fivem-gestion-taller');
+      expect(page.querySelector('.case-header a[href^="/demo/"]')).toBeNull();
+      if (demoLink) {
+        expect(demoLink.textContent).toContain('Ver demo');
+        expect(demoLink.closest('#demostracion')).toBeTruthy();
+        expect(page.querySelectorAll('a[href="/demo/fivem-gestion-taller"]').length).toBe(1);
+      }
     }
+  });
+
+  it('opens the dedicated demo route and offers a link back to the case study', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/demo/fivem-gestion-taller', DemoEntry);
+    expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe('Demo en preparación.');
+    expect(harness.routeNativeElement?.querySelector('a[href="/proyectos/fivem-gestion-taller"]')).toBeTruthy();
   });
 
   it('does not disclose the private project architecture or repository', async () => {

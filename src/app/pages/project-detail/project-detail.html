@@ -132,6 +132,18 @@
       </section>
     }
 
+    @if (project.demoUrl; as demoUrl) {
+      <section id="demostracion" class="case-section" aria-labelledby="demo-heading">
+        <h2 id="demo-heading">Demostración</h2>
+        <p>La demo está en preparación. Podrás explorar la aplicación con datos ficticios, sin acceder al taller real.</p>
+        <div class="actions">
+          <a class="btn btn-primary" [routerLink]="demoUrl">
+            Ver demo <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </section>
+    }
+
     <div class="case-end">
       <a class="text-link" routerLink="/" fragment="proyectos"><span aria-hidden="true">←</span> Ver todos los proyectos</a>
       @if (project.repositoryUrl; as repositoryUrl) {

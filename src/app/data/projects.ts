@@ -8,6 +8,7 @@ export interface ProjectItem {
   role: string;
   availability: string;
   repositoryUrl?: string;
+  demoUrl?: string;
   title: string;
   status: string;
   description: string;
@@ -34,6 +35,7 @@ export const PROJECTS: ProjectItem[] = [
       'Aplicación Full Stack para centralizar la gestión interna de un taller de GTA Roleplay: facturación, empleados, fichajes, primas, convenios, vehículos y administración.',
     technologies: ['Angular', 'TypeScript', 'Tailwind CSS', 'Java', 'Spring Boot', 'MySQL', 'Discord OAuth2'],
     detailUrl: '/proyectos/fivem-gestion-taller',
+    demoUrl: '/demo/fivem-gestion-taller',
     featured: true,
     visual: 'workshop',
     actionLabel: 'Ver caso de estudio',
