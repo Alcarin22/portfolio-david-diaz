@@ -182,7 +182,7 @@ export function quoteInvoice(raw: InvoicePayload): QuoteResult {
       const tuneoSeleccionados = available.filter(p => selected.includes(p));
       if (tuneoSeleccionados.some(p => PERFORMANCE_OPTIONS.includes(p)) && !categoria)
         return fail('Debes seleccionar la categoría del vehículo para mejoras de rendimiento.');
-      payload = { tipo: raw.tipo, matricula, categoria, tuneoSeleccionados, convenio };
+      payload = { tipo: raw.tipo, matricula, ...(categoria ? { categoria } : {}), tuneoSeleccionados, convenio };
       descripcion = tuneoSeleccionados.join(', ') + ' · ' + matricula + (convenio ? ' · Convenio' : '');
       break;
     }

@@ -4,6 +4,7 @@ import { DemoInvoice, InvoiceLine, InvoicePayload, isInvoiceType, quoteInvoice }
 import { DemoProfileId, DEMO_PROFILES, findDemoProfile } from '../models/demo-profile';
 import { DemoWorkshopService } from './demo-workshop.service';
 import { canDeleteInvoice, canManageAppraisals } from '../models/demo-billing';
+import { createSampleInvoices } from '../models/demo-invoice-samples';
 
 export const DEMO_INVOICES_KEY = 'portfolio.demo.gestion-taller.invoices.v1';
 type Drafts = Record<DemoProfileId, readonly InvoiceLine[]>;
@@ -11,12 +12,13 @@ interface InvoiceStore {
   readonly drafts: Drafts;
   readonly invoices: readonly DemoInvoice[];
   readonly nextId: number;
+  readonly sampleInvoicesInitialized: boolean;
 }
 type AddResult = { ok: true } | { ok: false; error: string };
 export interface BatchResult { readonly invoices: readonly DemoInvoice[]; readonly total: number; }
 
 function emptyStore(): InvoiceStore {
-  return { drafts: { admin: [], manager: [], employee: [] }, invoices: [], nextId: 1 };
+  return { drafts: { admin: [], manager: [], employee: [] }, invoices: [], nextId: 1, sampleInvoicesInitialized: false };
 }
 function isRecord(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === 'object' && !Array.isArray(value);
@@ -134,7 +136,7 @@ export class DemoInvoiceService {
       ...(lines[0].tipo === 'Tasación' ? { appraisalStatus: 'Pendiente' as const } : {}),
     }));
     // Single snapshot: saves created invoices and removes the draft in the same write.
-    this.commit({ drafts: { ...state.drafts, [profileId]: [] }, invoices: [...state.invoices, ...invoices], nextId: state.nextId + invoices.length });
+    this.commit({ ...state, drafts: { ...state.drafts, [profileId]: [] }, invoices: [...state.invoices, ...invoices], nextId: state.nextId + invoices.length });
     return { invoices, total: invoices.reduce((sum,i) => sum + i.total,0) };
   }
 
@@ -157,21 +159,43 @@ export class DemoInvoiceService {
     return true;
   }
 
+  private withSampleInvoices(state: InvoiceStore): InvoiceStore {
+    if (state.sampleInvoicesInitialized) return state;
+    const samples = createSampleInvoices(state.nextId, Date.now());
+    return {
+      ...state,
+      invoices: [...state.invoices, ...samples],
+      nextId: state.nextId + samples.length,
+      sampleInvoicesInitialized: true,
+    };
+  }
+
   private restore(): void {
     try {
       const storage = this.document.defaultView?.localStorage;
       if (!storage) throw new Error('Storage unavailable');
       const saved = storage.getItem(DEMO_INVOICES_KEY);
-      if (!saved) return;
+      if (saved === null) {
+        this.commit(this.withSampleInvoices(emptyStore()));
+        return;
+      }
       const raw: unknown = JSON.parse(saved);
-      if (!isRecord(raw)) return;
+      if (!isRecord(raw)) throw new Error('Invalid invoice store');
       const drafts = emptyStore().drafts;
       if (isRecord(raw['drafts'])) for (const p of DEMO_PROFILES) drafts[p.id] = readLines(raw['drafts'][p.id]);
       const invoices = Array.isArray(raw['invoices']) ? raw['invoices'].filter(isStoredInvoice)
         .filter((invoice,i,all) => all.findIndex(inv => inv.id === invoice.id) === i) : [];
       const nextId = Math.max(positiveId(raw['nextId']) ? raw['nextId'] : 1, 1 + invoices.reduce((max,i) => Math.max(max,i.id),0));
-      this.store.set({ drafts, invoices, nextId });
+      const state: InvoiceStore = {
+        drafts, invoices, nextId, sampleInvoicesInitialized: raw['sampleInvoicesInitialized'] === true,
+      };
+      // Migrate D4/D5 snapshots once, preserving existing invoices, drafts and nextId.
+      // Even if all invoices are then deleted, the persisted flag prevents re-seeding.
+      if (state.sampleInvoicesInitialized) this.store.set(state);
+      else this.commit(this.withSampleInvoices(state));
     } catch {
+      // If storage is unavailable or malformed, offer a functional in-memory demo.
+      this.store.set(this.withSampleInvoices(emptyStore()));
       this.storageState.set(false);
     }
   }
