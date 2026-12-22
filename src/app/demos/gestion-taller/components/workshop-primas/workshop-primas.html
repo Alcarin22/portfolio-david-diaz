@@ -1,0 +1,294 @@
+<section class="primas-page text-[var(--text-primary)]">
+  <div class="grid gap-[18px]">
+    <div class="primas-heading flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+      <div>
+        <h1 class="mb-2 text-[clamp(2rem,3vw,2.8rem)] font-extrabold">
+          Primas
+        </h1>
+        <p class="text-[var(--text-secondary)]">
+          {{ nombreVisible }} · {{ rangoVisible }}
+        </p>
+      </div>
+
+      <div class="week-controls flex items-center gap-3">
+        <button
+          class="h-11 w-11 rounded-[14px] border border-[var(--border-color)] bg-[var(--bg-card)] text-lg font-bold text-[var(--text-primary)] transition duration-200 hover:-translate-y-[1px] hover:bg-[var(--brand-primary-soft)]"
+          type="button" aria-label="Semana anterior"
+          [disabled]="!puedeRetroceder"
+          (click)="semanaAnterior()">
+          ←
+        </button>
+
+        <div class="week-label min-w-[170px] text-center" aria-live="polite">
+          <div class="text-[1rem] font-bold text-[var(--text-primary)]">{{ data.semana }}</div>
+          <div class="text-[0.82rem] text-[var(--text-secondary)]">{{ data.rangoFechas }}</div>
+        </div>
+
+        <button
+          class="h-11 w-11 rounded-[14px] border border-[var(--border-color)] bg-[var(--bg-card)] text-lg font-bold text-[var(--text-primary)] transition duration-200 hover:-translate-y-[1px] hover:bg-[var(--brand-primary-soft)] disabled:cursor-not-allowed disabled:opacity-50"
+          type="button" aria-label="Semana siguiente"
+          [disabled]="weekOffset === 0"
+          (click)="semanaMasReciente()">
+          →
+        </button>
+      </div>
+    </div>
+
+      <div class="primas-two grid grid-cols-1 gap-[18px] xl:grid-cols-2">
+        <article class="rounded-[18px] border border-[var(--border-color)] bg-[var(--bg-card)] p-[18px] shadow-[var(--shadow-card)]">
+          <div class="mb-4 flex items-start justify-between gap-3">
+            <div>
+              <span class="block text-[0.84rem] text-[var(--text-secondary)]">Récord global de facturación semanal</span>
+              <strong class="mt-1 block text-[1.8rem] font-extrabold text-[var(--text-primary)]">
+                {{ data.recordGlobalFacturacion | currency:'USD':'symbol':'1.0-0' }}
+              </strong>
+            </div>
+
+            <div class="text-right text-[2rem] font-extrabold text-[var(--brand-primary)]">
+              {{ progresoRecordGlobal }}%
+            </div>
+          </div>
+
+          <div class="mb-4 h-3 overflow-hidden rounded-full border border-[var(--border-soft)] bg-[var(--bg-hover)]">
+            <div
+              class="h-full rounded-full bg-[var(--brand-primary)] transition-all duration-300"
+              [style.width.%]="progresoRecordGlobal">
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-3 text-[0.84rem]">
+            <span class="text-[var(--text-secondary)]">
+              Semana seleccionada: {{ data.facturacionSemanal | currency:'USD':'symbol':'1.0-0' }}
+            </span>
+            <span class="text-[var(--text-secondary)]">
+              Restante: {{ restanteRecordGlobal | currency:'USD':'symbol':'1.0-0' }}
+            </span>
+          </div>
+        </article>
+
+        <article class="rounded-[18px] border border-[var(--border-color)] bg-[var(--bg-card)] p-[18px] shadow-[var(--shadow-card)]">
+          <div class="mb-4 flex items-start justify-between gap-3">
+            <div>
+              <span class="block text-[0.84rem] text-[var(--text-secondary)]">Récord personal de facturación semanal</span>
+              <strong class="mt-1 block text-[1.8rem] font-extrabold text-[var(--text-primary)]">
+                {{ data.recordPersonalFacturacion | currency:'USD':'symbol':'1.0-0' }}
+              </strong>
+            </div>
+
+            <div class="text-right text-[2rem] font-extrabold text-[var(--success)]">
+              {{ progresoRecordPersonal }}%
+            </div>
+          </div>
+
+          <div class="mb-4 h-3 overflow-hidden rounded-full border border-[var(--border-soft)] bg-[var(--bg-hover)]">
+            <div
+              class="h-full rounded-full bg-[var(--success)] transition-all duration-300"
+              [style.width.%]="progresoRecordPersonal">
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-3 text-[0.84rem]">
+            <span class="text-[var(--text-secondary)]">
+              Semana seleccionada: {{ data.facturacionSemanal | currency:'USD':'symbol':'1.0-0' }}
+            </span>
+            <span class="text-[var(--text-secondary)]">
+              Restante: {{ restanteRecordPersonal | currency:'USD':'symbol':'1.0-0' }}
+            </span>
+          </div>
+        </article>
+      </div>
+
+      <div class="primas-four grid grid-cols-1 gap-[18px] xl:grid-cols-8">
+        <article class="rounded-[18px] border border-[var(--border-color)] bg-[var(--brand-primary)] p-[18px] shadow-[var(--shadow-card)] xl:col-span-2">
+          <span class="mb-[8px] block text-[0.84rem] text-[rgba(255,255,255,0.78)]">Prima total</span>
+          <strong class="text-[2rem] font-extrabold !text-white">
+            <span data-value="prima-total">{{ data.primaEstimada | currency:'USD':'symbol':'1.0-0' }}</span>
+          </strong>
+        </article>
+
+        <article class="rounded-[18px] border border-[var(--border-color)] bg-[var(--bg-card)] p-[18px] shadow-[var(--shadow-card)] xl:col-span-2">
+          <span class="mb-[8px] block text-[0.84rem] text-[var(--text-secondary)]">Prima base</span>
+          <strong class="text-[1.6rem] font-extrabold text-[var(--text-primary)]">
+            {{ data.primaBase | currency:'USD':'symbol':'1.0-0' }}
+          </strong>
+        </article>
+
+        <article class="rounded-[18px] border border-[var(--border-color)] bg-[var(--bg-card)] p-[18px] shadow-[var(--shadow-card)] xl:col-span-2">
+          <span class="mb-[8px] block text-[0.84rem] text-[var(--text-secondary)]">Horas extra</span>
+          <strong class="text-[1.6rem] font-extrabold text-[var(--success)]">
+            {{ data.extraHoras | currency:'USD':'symbol':'1.0-0' }}
+          </strong>
+        </article>
+
+        <article class="rounded-[18px] border border-[var(--border-color)] bg-[var(--bg-card)] p-[18px] shadow-[var(--shadow-card)] xl:col-span-2">
+          <span class="mb-[8px] block text-[0.84rem] text-[var(--text-secondary)]">Facturación semanal</span>
+          <strong class="text-[1.6rem] font-extrabold text-[var(--text-primary)]">
+            {{ data.facturacionSemanal | currency:'USD':'symbol':'1.0-0' }}
+          </strong>
+        </article>
+      </div>
+
+      <p class="bonus-rule text-[0.82rem] text-[var(--text-secondary)]">
+        Cálculo de demostración: {{ data.porcentajeAplicado }} % de la facturación y {{ importeHoraExtra | currency:'USD':'symbol':'1.0-0' }}/h a partir de {{ horasBase }} horas semanales.
+      </p>
+      <div class="primas-four grid grid-cols-1 gap-[18px] xl:grid-cols-4">
+        <article class="rounded-[18px] border border-[var(--border-color)] bg-[var(--bg-card)] p-[18px] shadow-[var(--shadow-card)]">
+          <span class="mb-[8px] block text-[0.84rem] text-[var(--text-secondary)]">Horas</span>
+          <strong class="text-[1.6rem] font-extrabold text-[var(--text-primary)]">
+            {{ data.horasTrabajadas }}
+          </strong>
+        </article>
+
+        <article class="rounded-[18px] border border-[var(--border-color)] bg-[var(--bg-card)] p-[18px] shadow-[var(--shadow-card)]">
+          <span class="mb-[8px] block text-[0.84rem] text-[var(--text-secondary)]">Servicios</span>
+          <strong class="text-[1.6rem] font-extrabold text-[var(--text-primary)]">
+            {{ data.serviciosRealizados }}
+          </strong>
+        </article>
+
+        <article class="rounded-[18px] border border-[var(--border-color)] bg-[var(--bg-card)] p-[18px] shadow-[var(--shadow-card)]">
+          <span class="mb-[8px] block text-[0.84rem] text-[var(--text-secondary)]">Días trabajados</span>
+          <strong class="text-[1.6rem] font-extrabold text-[var(--text-primary)]">
+            {{ data.diasTrabajados }}
+          </strong>
+        </article>
+
+        <article class="rounded-[18px] border border-[var(--border-color)] bg-[var(--bg-card)] p-[18px] shadow-[var(--shadow-card)]">
+          <span class="mb-[8px] block text-[0.84rem] text-[var(--text-secondary)]">% aplicado</span>
+          <strong class="text-[1.6rem] font-extrabold text-[var(--text-primary)]">
+            {{ data.porcentajeAplicado }}%
+          </strong>
+        </article>
+      </div>
+
+      <div class="primas-two grid grid-cols-1 gap-[18px] xl:grid-cols-2">
+        <article class="rounded-[18px] border border-[var(--border-color)] bg-[var(--bg-card)] p-[18px] shadow-[var(--shadow-card)]">
+          <div class="mb-5 flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 class="text-[1.15rem] font-bold">Actividad Semanal</h2>
+              <p class="mt-1 text-[0.88rem] text-[var(--text-secondary)]">
+                Tus facturas de la semana seleccionada.
+              </p>
+            </div>
+            <span class="rounded-full border border-[var(--border-soft)] bg-[var(--bg-hover)] px-3 py-1 text-[0.82rem] font-semibold text-[var(--text-primary)]">
+              {{ data.facturasSemana.length }} {{ data.facturasSemana.length === 1 ? 'factura' : 'facturas' }}
+            </span>
+          </div>
+
+          <div class="max-h-[360px] overflow-auto rounded-[14px] border border-[var(--border-soft)]"
+               *ngIf="data.facturasSemana.length > 0; else sinFacturasSemana">
+            <table class="!mt-0 w-full min-w-[480px] border-collapse text-sm" aria-label="Facturas de la semana seleccionada">
+              <thead class="sticky top-0 z-10 bg-[var(--bg-hover)]">
+                <tr>
+                  <th scope="col" class="whitespace-nowrap border-b border-[var(--border-soft)]">N.º</th>
+                  <th scope="col" class="whitespace-nowrap border-b border-[var(--border-soft)]">Fecha</th>
+                  <th scope="col" class="border-b border-[var(--border-soft)]">Tipo</th>
+                  <th scope="col" class="border-b border-[var(--border-soft)]">Matrícula</th>
+                  <th scope="col" class="!text-right border-b border-[var(--border-soft)]">Importe</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let factura of data.facturasSemana" class="transition duration-150">
+                  <td class="font-semibold text-[var(--text-primary)]">#{{ factura.id }}</td>
+                  <td class="whitespace-nowrap">
+                    <div class="text-[var(--text-primary)]">{{ factura.fecha | date:'dd/MM/yyyy' }}</div>
+                    <div class="text-[0.78rem] text-[var(--text-secondary)]">{{ factura.fecha | date:'HH:mm' }}</div>
+                  </td>
+                  <td>
+                    <div class="font-semibold text-[var(--text-primary)]">{{ factura.tipo }}</div>
+                    <div *ngIf="!factura.computaPrima" class="text-[0.75rem] text-[var(--text-secondary)]">No computa para prima</div>
+                  </td>
+                  <td class="text-[var(--text-primary)]">{{ factura.matricula || '—' }}</td>
+                  <td class="whitespace-nowrap text-right font-bold text-[var(--brand-primary)]">
+                    {{ factura.total | currency:'USD':'symbol':'1.0-0' }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p *ngIf="data.historicoAgregado > 0" class="mt-3 text-[0.82rem] text-[var(--text-secondary)]">
+            Facturación histórica de fichajes: {{ data.historicoAgregado | currency:'USD':'symbol':'1.0-0' }} (sin facturas individuales).
+          </p>
+          <ng-template #sinFacturasSemana>
+            <p class="rounded-[14px] border border-[var(--border-soft)] bg-[var(--bg-hover)] p-6 text-center text-[var(--text-secondary)]">
+              No hay facturas registradas durante esta semana.
+            </p>
+          </ng-template>
+        </article>
+
+        <article class="rounded-[18px] border border-[var(--border-color)] bg-[var(--bg-card)] p-[18px] shadow-[var(--shadow-card)]">
+          <div class="mb-5">
+            <h2 class="text-[1.15rem] font-bold">Evolución semanal</h2>
+            <p class="mt-1 text-[0.88rem] text-[var(--text-secondary)]">
+              Mejor semana visible: {{ mejorSemanaHistorico }}
+            </p>
+          </div>
+
+          <p *ngIf="data.historico.length === 0" class="text-[var(--text-secondary)]">Sin histórico disponible</p>
+          <div class="grid gap-4">
+            <div *ngFor="let h of data.historico">
+              <div class="mb-2 flex items-center justify-between gap-3 text-[0.86rem]">
+                <span class="font-semibold text-[var(--text-primary)]">{{ h.semana }}</span>
+                <span class="text-[var(--text-secondary)]">
+                  {{ h.facturacion | currency:'USD':'symbol':'1.0-0' }}
+                </span>
+              </div>
+
+              <div class="h-3 overflow-hidden rounded-full bg-[var(--bg-hover)]">
+                <div
+                  class="h-full rounded-full bg-[var(--brand-primary)] transition-all duration-300"
+                  [style.width.%]="getPorcentajeBarra(h.facturacion)">
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <article class="rounded-[18px] border border-[var(--border-color)] bg-[var(--bg-card)] p-0 shadow-[var(--shadow-card)]">
+        <div class="border-b border-[var(--border-soft)] px-[18px] py-[18px]">
+          <h2 class="text-[1.15rem] font-bold">Histórico de primas</h2>
+          <p class="mt-1 text-[0.88rem] text-[var(--text-secondary)]">
+            Resumen de tus semanas registradas.
+          </p>
+        </div>
+
+        <div class="w-full overflow-x-auto">
+          <table class="w-full min-w-[980px] border-collapse">
+            <thead>
+              <tr class="bg-[var(--bg-hover)]">
+                <th class="border-b border-[var(--border-soft)] px-4 py-[14px] text-left text-[0.8rem] font-bold uppercase tracking-[0.05em] text-[var(--text-secondary)]">Semana</th>
+                <th class="border-b border-[var(--border-soft)] px-4 py-[14px] text-left text-[0.8rem] font-bold uppercase tracking-[0.05em] text-[var(--text-secondary)]">Horas</th>
+                <th class="border-b border-[var(--border-soft)] px-4 py-[14px] text-left text-[0.8rem] font-bold uppercase tracking-[0.05em] text-[var(--text-secondary)]">Servicios</th>
+                <th class="border-b border-[var(--border-soft)] px-4 py-[14px] text-left text-[0.8rem] font-bold uppercase tracking-[0.05em] text-[var(--text-secondary)]">Facturación</th>
+                <th class="border-b border-[var(--border-soft)] px-4 py-[14px] text-left text-[0.8rem] font-bold uppercase tracking-[0.05em] text-[var(--text-secondary)]">Prima base</th>
+                <th class="border-b border-[var(--border-soft)] px-4 py-[14px] text-left text-[0.8rem] font-bold uppercase tracking-[0.05em] text-[var(--text-secondary)]">Horas extra</th>
+                <th class="border-b border-[var(--border-soft)] px-4 py-[14px] text-left text-[0.8rem] font-bold uppercase tracking-[0.05em] text-[var(--text-secondary)]">Prima total</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr *ngFor="let h of data.historico" class="transition duration-150 hover:bg-[var(--bg-hover)]">
+                <td class="border-b border-[var(--border-soft)] px-4 py-[14px] text-[var(--text-primary)]">
+                  <div class="font-semibold">{{ h.semana }}</div>
+                  <div class="text-[0.82rem] text-[var(--text-secondary)]">{{ h.rangoFechas }}</div>
+                </td>
+                <td class="border-b border-[var(--border-soft)] px-4 py-[14px] text-[var(--text-primary)]">{{ h.horas }}</td>
+                <td class="border-b border-[var(--border-soft)] px-4 py-[14px] text-[var(--text-primary)]">{{ h.servicios }}</td>
+                <td class="border-b border-[var(--border-soft)] px-4 py-[14px] text-[var(--text-primary)]">{{ h.facturacion | currency:'USD':'symbol':'1.0-0' }}</td>
+                <td class="border-b border-[var(--border-soft)] px-4 py-[14px] text-[var(--text-primary)]">{{ h.primaBase | currency:'USD':'symbol':'1.0-0' }}</td>
+                <td class="border-b border-[var(--border-soft)] px-4 py-[14px] font-bold text-[var(--success)]">{{ h.extraHoras | currency:'USD':'symbol':'1.0-0' }}</td>
+                <td class="border-b border-[var(--border-soft)] px-4 py-[14px] font-bold text-[var(--success)]">{{ h.prima | currency:'USD':'symbol':'1.0-0' }}</td>
+              </tr>
+
+              <tr *ngIf="data.historico.length === 0">
+                <td colspan="7" class="px-4 py-8 text-center text-[var(--text-secondary)]">
+                  Sin histórico disponible
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+  </div>
+</section>

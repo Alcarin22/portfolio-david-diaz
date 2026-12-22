@@ -1,0 +1,32 @@
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  container-type: inline-size;
+}
+.primas-page { min-width: 0; padding: 24px clamp(16px, 2.2vw, 32px); }
+.primas-page h1, .primas-page h2 { color: var(--text-primary); }
+.primas-page article { min-width: 0; }
+.week-controls button:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+.primas-page table { border-collapse: collapse; }
+.primas-page th { padding: 10px 12px; text-align: left; color: var(--text-secondary); font-size: .82rem; }
+.primas-page td { padding: 10px 12px; border-bottom: 1px solid var(--border-soft); }
+.primas-page tr:last-child td { border-bottom: 0; }
+.primas-page tbody tr:hover { background: var(--bg-hover); }
+/* Grid breakpoints use the available workshop space, not the full viewport behind the sidebar. */
+.primas-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.primas-four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.primas-four > article { grid-column: span 1; }
+.primas-four strong { overflow-wrap: anywhere; }
+.bonus-rule { margin: -4px 0; }
+@container (max-width: 1000px) {
+  .primas-two { grid-template-columns: minmax(0, 1fr); }
+  .primas-four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (max-width: 530px) {
+  .primas-heading { flex-direction: column; align-items: flex-start; }
+  .week-controls { width: 100%; justify-content: space-between; gap: 6px; }
+  .week-label { min-width: 0; flex: 1; }
+  .primas-four { grid-template-columns: minmax(0, 1fr); }
+  .primas-page article { padding-inline: 14px; }
+}

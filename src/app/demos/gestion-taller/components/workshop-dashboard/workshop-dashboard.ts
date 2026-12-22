@@ -2,6 +2,7 @@ import { Component, OnDestroy, computed, inject, input, signal } from '@angular/
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DemoProfile } from '../../models/demo-profile';
+import { summarizeBonusWeek } from '../../models/demo-bonus';
 import { DemoInvoice } from '../../models/demo-invoice';
 import { DemoInvoiceService } from '../../services/demo-invoice.service';
 import { DemoWorkshopService, DemoShift, localDay, startOfMonth, startOfWeek, shiftMinutes } from '../../services/demo-workshop.service';
@@ -27,7 +28,7 @@ export class WorkshopDashboard implements OnDestroy {
 
   private readonly personal = computed(() => this.workshop.shifts().filter(s => s.profileId === this.profile().id));
   private readonly personalInvoices = computed(() => this.invoiceService.invoices().filter(i => i.profileId === this.profile().id));
-  private readonly weeklyInvoices = computed(() => this.invoicesSince(startOfWeek(this.now())));
+  private readonly bonusWeek = computed(() => summarizeBonusWeek(this.workshop.shifts(), this.invoiceService.invoices(), this.profile().id, this.now()));
   private readonly monthlyInvoices = computed(() => this.invoicesSince(startOfMonth(this.now())));
   private readonly current = computed(() => this.workshop.activeFor(this.profile().id));
   private readonly weekly = computed(() => this.personal().filter(s => s.startedAt >= startOfWeek(this.now())));
@@ -65,12 +66,12 @@ export class WorkshopDashboard implements OnDestroy {
     return { serviciosRealizadosHoy: this.services(this.personal().filter(s => s.startedAt >= start)) + this.serviceCount(this.invoicesSince(start)) };
   }
   get resumenSemana() {
-    const shifts = this.weekly();
+    const week = this.bonusWeek();
     return {
-      horasRegistradas: this.formatearMinutosUltimoTurno(this.minutes(shifts)),
-      diasTrabajados: this.days(shifts),
-      serviciosCompletados: this.services(shifts) + this.serviceCount(this.weeklyInvoices()),
-      primaEstimada: this.money((this.revenue(shifts) + this.invoiceRevenue(this.weeklyInvoices())) * .5),
+      horasRegistradas: week.horas,
+      diasTrabajados: week.diasTrabajados,
+      serviciosCompletados: week.servicios,
+      primaEstimada: this.money(week.prima),
     };
   }
   get resumenMes() {
