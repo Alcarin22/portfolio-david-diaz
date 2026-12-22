@@ -1,6 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { DemoProfileId, DEMO_PROFILES, findDemoProfile } from '../models/demo-profile';
+import { addShiftExamples } from '../models/demo-shift-samples';
 
 export type ServiceType = 'MECANICA' | 'SEGURIDAD';
 
@@ -16,6 +17,7 @@ export interface DemoShift {
 
 export const DEMO_WORKSHOP_KEY = 'portfolio.demo.gestion-taller.workshop.v1';
 export const DEMO_THEME_KEY = 'portfolio.demo.gestion-taller.theme.v1';
+export const DEMO_SHIFT_EXAMPLES_KEY = 'portfolio.demo.gestion-taller.shift-examples.v1';
 const HOUR = 3600000;
 const MINUTE = 60000;
 
@@ -88,10 +90,12 @@ export class DemoWorkshopService {
 
   private restore(): void {
     let shifts: DemoShift[] | null = null;
+    let examplesInitialized = false;
     try {
       const storage = this.document.defaultView?.localStorage;
       const saved = storage?.getItem(DEMO_WORKSHOP_KEY);
       this.darkState.set(storage?.getItem(DEMO_THEME_KEY) === 'dark');
+      examplesInitialized = storage?.getItem(DEMO_SHIFT_EXAMPLES_KEY) === '1';
       if (saved) {
         const parsed: unknown = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.every(isValidShift) &&
@@ -103,8 +107,22 @@ export class DemoWorkshopService {
     } catch {
       this.storageState.set(false);
     }
-    this.data.set(shifts ?? seedShifts(Date.now()));
-    if (shifts === null) this.saveShifts();
+    const now = Date.now();
+    const base = shifts ?? seedShifts(now);
+    // Migrate old snapshots once; the stored array and all existing IDs stay compatible with D3–D7.
+    if (shifts === null || !examplesInitialized) {
+      this.data.set(addShiftExamples(base, now));
+      this.saveShifts();
+      if (this.storageState()) {
+        try {
+          const storage = this.document.defaultView?.localStorage;
+          if (!storage) throw new Error('Storage unavailable');
+          storage.setItem(DEMO_SHIFT_EXAMPLES_KEY, '1');
+        } catch { this.storageState.set(false); }
+      }
+    } else {
+      this.data.set(base);
+    }
   }
 
   activeFor(profileId: DemoProfileId): DemoShift | undefined {

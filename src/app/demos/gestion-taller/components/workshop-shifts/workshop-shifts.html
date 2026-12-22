@@ -1,0 +1,119 @@
+<section class="fichajes-page">
+  <div class="fichajes-view">
+    <header class="fichajes-header">
+      <h1>Fichajes</h1>
+      <p>Relación de entradas y salidas registradas por los empleados.</p>
+    </header>
+
+    <div class="fichajes-stats-grid">
+      <article class="card fichaje-stat-card main-stat">
+        <span>Horas de apertura del taller</span>
+        <strong data-stat="open">{{ error() ? '—' : formatDuration(summary().openMinutes) }}</strong>
+      </article>
+      <article class="card fichaje-stat-card">
+        <span>Fichajes</span>
+        <strong data-stat="total">{{ summary().total }}</strong>
+      </article>
+      <article class="card fichaje-stat-card">
+        <span>Promedio</span>
+        <strong data-stat="average">{{ formatDuration(summary().averageMinutes) }}</strong>
+      </article>
+      <article class="card fichaje-stat-card">
+        <span>Activos</span>
+        <strong data-stat="active">{{ summary().active }}</strong>
+      </article>
+    </div>
+
+    <article class="card">
+      <div class="quick-actions">
+        <button class="btn btn-secondary" type="button" (click)="setSemanaActual()">Semana actual</button>
+        <button class="btn btn-secondary" type="button" (click)="setSemanaAnterior()">Semana anterior</button>
+        <a class="btn btn-secondary shift-link" routerLink="/demo/fivem-gestion-taller">Gestionar mi fichaje →</a>
+      </div>
+      <form class="fichajes-filters-grid" (ngSubmit)="buscar()">
+        <div class="form-group">
+          <label for="shift-from">Desde</label>
+          <input id="shift-from" type="date" name="fechaInicio" [(ngModel)]="filtros.fechaInicio" />
+        </div>
+        <div class="form-group">
+          <label for="shift-to">Hasta</label>
+          <input id="shift-to" type="date" name="fechaFin" [(ngModel)]="filtros.fechaFin" />
+        </div>
+        <div class="fichajes-filter-actions">
+          <button class="btn btn-primary" type="submit">Buscar</button>
+          <button class="btn btn-secondary" type="button" (click)="limpiar()">Reset</button>
+        </div>
+      </form>
+    </article>
+
+    @if (error()) {
+      <div class="error-card" role="alert">{{ error() }}</div>
+    }
+
+    <article class="card fichajes-table-card">
+      <div class="card-header">
+        <div>
+          <h2 id="shift-history-title">Historial de fichajes</h2>
+          <p>Últimos registros de jornada del taller.</p>
+        </div>
+      </div>
+      <div class="fichajes-table-wrapper">
+        <table class="fichajes-table" aria-labelledby="shift-history-title">
+          <thead>
+            <tr>
+              <th scope="col">ID</th>
+              <th scope="col">Empleado</th>
+              <th scope="col">Entrada</th>
+              <th scope="col">Salida</th>
+              <th scope="col">Tiempo</th>
+              <th scope="col">Servicio</th>
+              <th scope="col">Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (fichaje of summary().shifts; track fichaje.id) {
+              <tr class="fichaje-main-row" [class.is-open]="isFichajeAbierto(fichaje)"
+                [attr.data-shift-id]="fichaje.id" (click)="toggleDetalle(fichaje)">
+                <td>
+                  <button class="fichaje-id-button" type="button" (click)="$event.stopPropagation(); toggleDetalle(fichaje)"
+                    [attr.aria-expanded]="isFichajeAbierto(fichaje)"
+                    [attr.aria-controls]="'shift-detail-' + fichaje.id">
+                    #{{ formatId(fichaje) }} <span aria-hidden="true">{{ isFichajeAbierto(fichaje) ? '−' : '+' }}</span>
+                  </button>
+                </td>
+                <td>{{ employeeName(fichaje) }}</td>
+                <td class="shift-date">{{ formatDate(fichaje.startedAt) }}</td>
+                <td class="shift-date">{{ formatDate(fichaje.endedAt) }}</td>
+                <td class="fichaje-time">{{ fichaje.endedAt === null ? 'En curso · ' : '' }}{{ elapsed(fichaje) }}</td>
+                <td><span class="fichaje-status" [class.status-active]="fichaje.type === 'SEGURIDAD'">{{ serviceLabel(fichaje) }}</span></td>
+                <td>
+                  <span class="fichaje-status" [class.status-active]="fichaje.endedAt === null" [class.status-ok]="fichaje.endedAt !== null">{{ statusLabel(fichaje) }}</span>
+                </td>
+              </tr>
+              <tr class="fichaje-detail-row" [class.is-open]="isFichajeAbierto(fichaje)" [id]="'shift-detail-' + fichaje.id" [attr.aria-hidden]="!isFichajeAbierto(fichaje)">
+                <td colspan="7" class="fichaje-detail-cell">
+                  <div class="fichaje-detail-box">
+                    <div class="fichaje-detail-grid">
+                      <div class="fichaje-detail-item"><span>ID fichaje</span><strong>#{{ formatId(fichaje) }}</strong></div>
+                      <div class="fichaje-detail-item"><span>Empleado</span><strong>{{ employeeName(fichaje) }}</strong></div>
+                      <div class="fichaje-detail-item"><span>ID empleado</span><strong>{{ employeeId(fichaje) }}</strong></div>
+                      <div class="fichaje-detail-item"><span>Entrada</span><strong>{{ formatDate(fichaje.startedAt,true) }}</strong></div>
+                      <div class="fichaje-detail-item"><span>Salida</span><strong>{{ fichaje.endedAt === null ? 'Fichaje activo' : formatDate(fichaje.endedAt,true) }}</strong></div>
+                      <div class="fichaje-detail-item"><span>Tiempo trabajado</span><strong>{{ elapsed(fichaje) }}</strong></div>
+                      <div class="fichaje-detail-item"><span>Tipo de servicio</span><strong>{{ serviceLabel(fichaje) }}</strong></div>
+                      <div class="fichaje-detail-item"><span>Estado</span><strong>{{ statusLabel(fichaje) }}</strong></div>
+                      <div class="fichaje-detail-item"><span>Referencia local</span><strong>{{ fichaje.id }}</strong></div>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr><td colspan="7" class="empty-row">No hay fichajes para los filtros seleccionados.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="shift-note">Las horas de apertura contabilizan una sola vez los intervalos en que hay al menos un empleado fichado, dentro del periodo seleccionado.</p>
+    </article>
+  </div>
+</section>

@@ -2,12 +2,13 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { DemoEntry } from './demo-entry';
 import { DEMO_SESSION_KEY } from '../../services/demo-auth.service';
-import { DEMO_WORKSHOP_KEY, DEMO_THEME_KEY } from '../../services/demo-workshop.service';
+import { DEMO_WORKSHOP_KEY, DEMO_THEME_KEY, DEMO_SHIFT_EXAMPLES_KEY } from '../../services/demo-workshop.service';
 
 describe('DemoEntry', () => {
   beforeEach(() => {
     localStorage.removeItem(DEMO_SESSION_KEY);
     localStorage.removeItem(DEMO_WORKSHOP_KEY);
+    localStorage.removeItem(DEMO_SHIFT_EXAMPLES_KEY);
     localStorage.removeItem(DEMO_THEME_KEY);
     TestBed.configureTestingModule({ imports: [DemoEntry], providers: [provideRouter([])] });
   });
@@ -15,6 +16,7 @@ describe('DemoEntry', () => {
   afterEach(() => {
     localStorage.removeItem(DEMO_SESSION_KEY);
     localStorage.removeItem(DEMO_WORKSHOP_KEY);
+    localStorage.removeItem(DEMO_SHIFT_EXAMPLES_KEY);
     localStorage.removeItem(DEMO_THEME_KEY);
   });
 

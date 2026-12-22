@@ -66,6 +66,8 @@
       <app-workshop-primas [profile]="profile()" />
     } @else if (activeModule().id === 'precios') {
       <app-workshop-prices />
+    } @else if (activeModule().id === 'fichajes') {
+      <app-workshop-shifts />
     } @else {
       <section class="module-placeholder">
         <div class="module-placeholder-card">

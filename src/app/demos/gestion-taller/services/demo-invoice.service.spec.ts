@@ -2,10 +2,10 @@ import { TestBed } from '@angular/core/testing';
 import { DEMO_INVOICES_KEY, DemoInvoiceService } from './demo-invoice.service';
 import { INVOICE_TYPES, quoteInvoice } from '../models/demo-invoice';
 import { createSampleInvoices } from '../models/demo-invoice-samples';
-import { DEMO_THEME_KEY, DEMO_WORKSHOP_KEY, DemoWorkshopService } from './demo-workshop.service';
+import { DEMO_SHIFT_EXAMPLES_KEY, DEMO_THEME_KEY, DEMO_WORKSHOP_KEY, DemoWorkshopService } from './demo-workshop.service';
 
 describe('DemoInvoiceService', () => {
-  const keys = [DEMO_INVOICES_KEY, DEMO_WORKSHOP_KEY, DEMO_THEME_KEY];
+  const keys = [DEMO_INVOICES_KEY, DEMO_WORKSHOP_KEY, DEMO_THEME_KEY, DEMO_SHIFT_EXAMPLES_KEY];
   beforeEach(() => keys.forEach(key => localStorage.removeItem(key)));
   afterEach(() => keys.forEach(key => localStorage.removeItem(key)));
 
