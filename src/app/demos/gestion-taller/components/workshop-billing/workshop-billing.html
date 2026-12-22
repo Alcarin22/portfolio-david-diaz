@@ -1,0 +1,664 @@
+<div class="facturacion-container">
+
+  <div class="facturacion-header">
+
+    <div class="header-left">
+      <h1 id="demo-step-heading" tabindex="-1">Facturación</h1>
+
+      <p>
+        Historial de facturas registradas
+      </p>
+    </div>
+
+    <div class="stats-container">
+
+      <div class="stat-card">
+        <span class="stat-label">
+          Total Facturas
+        </span>
+
+        <span class="stat-value">
+          {{ totalFacturas }}
+        </span>
+      </div>
+
+      <div class="stat-card">
+        <span class="stat-label">
+          Total Facturado
+        </span>
+
+        <span class="stat-value">
+          {{ totalFacturado | currency:'USD':'symbol':'1.0-0' }}
+        </span>
+      </div>
+
+      <div class="stat-card">
+        <span class="stat-label">
+          Media Factura
+        </span>
+
+        <span class="stat-value">
+          {{ promedioFactura | currency:'USD':'symbol':'1.0-0' }}
+        </span>
+      </div>
+
+    </div>
+
+  </div>
+
+  <div
+    class="alertas-tasaciones-container"
+    *ngIf="puedeGestionarTasaciones && tasacionesPendientes.length > 0"
+  >
+
+    <div
+      class="alerta-tasacion"
+      *ngFor="let tasacion of tasacionesPendientes"
+    >
+
+      <div class="alerta-icon">
+        ⚠️
+      </div>
+
+      <div class="alerta-content">
+
+        <strong>
+          Tasación #{{ tasacion.id }} pendiente de enviar
+        </strong>
+
+        <span>
+          {{ tasacion.modelo || 'Modelo desconocido' }}
+          ·
+          {{ tasacion.estado || 'Estado desconocido' }}
+          ·
+          {{ getMatricula(tasacion) }}
+        </span>
+
+      </div>
+
+      <div class="alerta-actions">
+
+        <button
+          type="button"
+          class="btn-alerta-secundario"
+          (click)="abrirFacturaDesdeAlerta(tasacion)"
+        >
+          Ver
+        </button>
+
+        <button
+          type="button"
+          class="btn-alerta-principal"
+          (click)="marcarTasacionEnviada(tasacion)"
+        >
+          Marcar enviada
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="filtros-container">
+
+    <div class="filtro-group filtro-matricula">
+      <label for="buscar-matricula">Buscar por matrícula</label>
+      <input
+        id="buscar-matricula"
+        type="search"
+        placeholder="Ej. DEMO123"
+        autocomplete="off"
+        [(ngModel)]="filtros.matricula"
+        (ngModelChange)="onFiltrosChange()"
+      />
+    </div>
+
+    <div class="filtro-group">
+      <label for="billing-date-from">Desde</label>
+
+      <input
+        type="date"
+        id="billing-date-from" [(ngModel)]="filtros.fechaInicio"
+        (ngModelChange)="onFiltrosChange()"
+      />
+    </div>
+
+    <div class="filtro-group">
+      <label for="billing-date-to">Hasta</label>
+
+      <input
+        type="date"
+        id="billing-date-to" [(ngModel)]="filtros.fechaFin"
+        (ngModelChange)="onFiltrosChange()"
+      />
+    </div>
+
+    <div class="filtro-group">
+      <label for="billing-type">Tipo</label>
+
+      <select
+        id="billing-type" [(ngModel)]="filtros.tipo"
+        (ngModelChange)="onFiltrosChange()"
+      >
+        <option value="">
+          Todos
+        </option>
+
+        <option
+          *ngFor="let tipo of tiposFactura"
+          [value]="tipo"
+        >
+          {{ tipo }}
+        </option>
+      </select>
+    </div>
+
+    <div class="filtro-group">
+      <label for="billing-employee">Empleado</label>
+
+      <select
+        id="billing-employee" [(ngModel)]="filtros.idEmpleado"
+        (ngModelChange)="onFiltrosChange()"
+      >
+        <option [ngValue]="null">
+          Todos
+        </option>
+
+        <option
+          *ngFor="let empleado of empleadosActivos"
+          [ngValue]="empleado.id"
+        >
+          {{ empleado.nombre }}
+        </option>
+      </select>
+    </div>
+
+    <div class="filtro-group filtro-small">
+      <label for="billing-size">Mostrar</label>
+
+      <select
+        id="billing-size" [(ngModel)]="facturasPorPagina"
+        (ngModelChange)="cambiarTamanoPagina()"
+      >
+        <option
+          *ngFor="let opcion of opcionesPaginacion"
+          [ngValue]="opcion"
+        >
+          {{ opcion }}
+        </option>
+      </select>
+    </div>
+
+    <button
+      type="button"
+      class="btn-limpiar"
+      (click)="limpiar()"
+    >
+      Limpiar
+    </button>
+
+  </div>
+
+  @if (rangoInvalido) {
+    <p class="billing-feedback billing-feedback-error" role="alert">La fecha Desde no puede ser posterior a la fecha Hasta.</p>
+  }
+
+  @if (feedback(); as notice) {
+    <div class="billing-feedback" [class.billing-feedback-error]="notice.error" [attr.role]="notice.error ? 'alert' : 'status'">
+      <span>{{ notice.text }}</span>
+      <button type="button" aria-label="Cerrar aviso" (click)="feedback.set(null)">×</button>
+    </div>
+  }
+
+  <div class="tabla-container" tabindex="0" role="region" aria-label="Listado de facturas">
+
+    <table class="tabla-facturacion">
+
+      <thead>
+        <tr>
+          <th scope="col">ID</th>
+          <th scope="col">Fecha</th>
+          <th scope="col">Empleado</th>
+          <th scope="col">Tipo</th>
+          <th scope="col">Matrícula</th>
+          <th scope="col">Descripción</th>
+          <th scope="col">Total</th>
+          <th scope="col">Estado</th>
+
+          <th
+            *ngIf="puedeEliminarFacturas"
+            class="acciones-column"
+          >
+            Acciones
+          </th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        <ng-container
+          *ngFor="let factura of facturasPaginadas"
+        >
+
+          <tr
+            class="factura-row"
+            [class.expanded]="isFacturaAbierta(factura)"
+            (click)="toggleDetalle(factura)"
+          >
+
+            <td>
+              <button type="button" class="invoice-row-toggle" [id]="'billing-toggle-' + factura.id"
+                [attr.aria-expanded]="isFacturaAbierta(factura)" [attr.aria-controls]="isFacturaAbierta(factura) ? 'billing-detail-' + factura.id : null"
+                [attr.aria-label]="'Detalles de factura ' + factura.id" (click)="$event.stopPropagation(); toggleDetalle(factura)">
+                <span aria-hidden="true">{{ isFacturaAbierta(factura) ? '▾' : '▸' }}</span> #{{ factura.id }}
+              </button>
+            </td>
+
+            <td>
+              {{ formatearFechaHora(factura.fecha) }}
+            </td>
+
+            <td>
+              {{ factura.nombreEmpleado }}
+            </td>
+
+            <td>
+              <span class="tipo-badge">
+                {{ factura.tipo }}
+              </span>
+            </td>
+
+            <td>
+              {{ getMatricula(factura) }}
+            </td>
+
+            <td>
+              <div class="description-column" [title]="getDescripcion(factura)">{{ getDescripcion(factura) }}</div>
+            </td>
+
+            <td class="total-column">
+              {{ factura.total | currency:'USD':'symbol':'1.0-0' }}
+            </td>
+
+            <td>
+
+              <span
+                class="estado-badge tasacion"
+                *ngIf="factura.tipo === 'Tasación'"
+                [class.enviada]="getEstadoTasacion(factura) === 'Enviada'"
+                [class.pendiente]="getEstadoTasacion(factura) !== 'Enviada'"
+              >
+                {{ getEstadoTasacion(factura) }}
+              </span>
+
+              <span
+                class="estado-badge convenio"
+                *ngIf="factura.tipo !== 'Tasación' && factura.convenio"
+              >
+                Convenio
+              </span>
+
+              <span
+                class="estado-badge normal"
+                *ngIf="factura.tipo !== 'Tasación' && !factura.convenio"
+              >
+                Normal
+              </span>
+
+            </td>
+
+            <td
+              *ngIf="puedeEliminarFacturas"
+              class="acciones-column"
+            >
+              <button
+                type="button"
+                class="btn-eliminar"
+                [attr.aria-label]="'Eliminar factura ' + factura.id"
+                (click)="eliminarFactura(factura, $event)"
+              >
+                Eliminar
+              </button>
+            </td>
+
+          </tr>
+
+          <tr
+            class="detalle-row" [id]="'billing-detail-' + factura.id"
+            *ngIf="isFacturaAbierta(factura)"
+          >
+
+            <td
+              class="detalle-container"
+              [attr.colspan]="puedeEliminarFacturas ? 9 : 8"
+            >
+
+              <div class="detalle-grid">
+
+                <div class="detalle-item">
+                  <span class="detalle-label">
+                    ID Factura
+                  </span>
+
+                  <span class="detalle-value">
+                    #{{ factura.id }}
+                  </span>
+                </div>
+
+                <div class="detalle-item">
+                  <span class="detalle-label">
+                    Tipo
+                  </span>
+
+                  <span class="detalle-value">
+                    {{ factura.tipo }}
+                  </span>
+                </div>
+
+                <div class="detalle-item">
+                  <span class="detalle-label">
+                    Empleado
+                  </span>
+
+                  <span class="detalle-value">
+                    {{ factura.nombreEmpleado }}
+                  </span>
+                </div>
+
+                <div class="detalle-item">
+                  <span class="detalle-label">
+                    Fecha
+                  </span>
+
+                  <span class="detalle-value">
+                    {{ formatearFechaHora(factura.fecha, true) }}
+                  </span>
+                </div>
+
+                <div class="detalle-item">
+                  <span class="detalle-label">
+                    Matrícula
+                  </span>
+
+                  <span class="detalle-value">
+                    {{ getMatricula(factura) }}
+                  </span>
+                </div>
+
+                <div class="detalle-item">
+                  <span class="detalle-label">
+                    Total
+                  </span>
+
+                  <span class="detalle-value">
+                    {{ factura.total | currency:'USD':'symbol':'1.0-0' }}
+                  </span>
+                </div>
+
+                <div
+                  class="detalle-item"
+                  *ngIf="factura.tipo !== 'Tasación'"
+                >
+                  <span class="detalle-label">
+                    Convenio
+                  </span>
+
+                  <span class="detalle-value">
+                    {{ factura.convenio ? 'Sí' : 'No' }}
+                  </span>
+                </div>
+
+                <div
+                  class="detalle-item"
+                  *ngIf="factura.tipo === 'Tasación'"
+                >
+                  <span class="detalle-label">
+                    Estado Tasación
+                  </span>
+
+                  <span
+                    class="estado-tasacion-badge"
+                    [class.enviada]="getEstadoTasacion(factura) === 'Enviada'"
+                    [class.pendiente]="getEstadoTasacion(factura) !== 'Enviada'"
+                  >
+                    {{ getEstadoTasacion(factura) }}
+                  </span>
+                </div>
+
+                <div
+                  class="detalle-item"
+                  *ngIf="factura.grua"
+                >
+                  <span class="detalle-label">
+                    Grúa
+                  </span>
+
+                  <span class="detalle-value">
+                    Sí
+                  </span>
+                </div>
+
+                <div
+                  class="detalle-item"
+                  *ngIf="factura.gravedad"
+                >
+                  <span class="detalle-label">
+                    Gravedad
+                  </span>
+
+                  <span class="detalle-value">
+                    {{ factura.gravedad }}
+                  </span>
+                </div>
+
+                <div
+                  class="detalle-item detalle-wide"
+                  *ngIf="factura.tipo === 'Items' && factura.items && factura.items.length > 0"
+                >
+                  <span class="detalle-label">
+                    Items facturados
+                  </span>
+
+                  <div class="factura-items-detalle">
+                    <div
+                      class="factura-item-linea"
+                      *ngFor="let linea of factura.items"
+                    >
+                      <div>
+                        <strong>{{ linea.item }}</strong>
+                        <span>
+                          x{{ linea.cantidad }} · {{ linea.precioUnitario | currency:'USD':'symbol':'1.0-0' }} ud.
+                          <ng-container *ngIf="linea.lspd"> · Tarifa LSPD</ng-container>
+                        </span>
+                      </div>
+
+                      <strong class="factura-item-subtotal">
+                        {{ linea.subtotal | currency:'USD':'symbol':'1.0-0' }}
+                      </strong>
+                    </div>
+                  </div>
+                </div>
+
+                <div
+                  class="detalle-item"
+                  *ngIf="factura.categoria"
+                >
+                  <span class="detalle-label">
+                    Categoría
+                  </span>
+
+                  <span class="detalle-value">
+                    {{ factura.categoria }}
+                  </span>
+                </div>
+
+                <div
+                  class="detalle-item"
+                  *ngIf="factura.modelo"
+                >
+                  <span class="detalle-label">
+                    Modelo
+                  </span>
+
+                  <span class="detalle-value">
+                    {{ factura.modelo }}
+                  </span>
+                </div>
+
+                <div
+                  class="detalle-item"
+                  *ngIf="factura.estado"
+                >
+                  <span class="detalle-label">
+                    Estado
+                  </span>
+
+                  <span class="detalle-value">
+                    {{ factura.estado }}
+                  </span>
+                </div>
+
+                <div class="detalle-item detalle-wide" *ngIf="factura.otros">
+                  <span class="detalle-label">Observaciones</span>
+                  <span class="detalle-value">{{ factura.otros }}</span>
+                </div>
+
+                <div class="detalle-item detalle-wide tasacion-template" *ngIf="factura.tipo === 'Tasación'">
+                  <span class="detalle-label">Plantilla Tasación</span>
+                  <pre>{{ getInformeTasacion(factura) }}</pre>
+                  <button type="button" class="btn-alerta-secundario copy-appraisal" (click)="copiarInformeTasacion(factura, $event)">Copiar plantilla</button>
+                  @if (copyFallback(); as fallback) {
+                    @if (fallback.id === factura.id) {
+                      <label [for]="'billing-copy-' + factura.id" class="detalle-label">Copia el texto manualmente</label>
+                      <textarea [id]="'billing-copy-' + factura.id" readonly rows="4" [value]="fallback.text"></textarea>
+                    }
+                  }
+                </div>
+
+                <div
+                  class="detalle-item"
+                  *ngIf="factura.tipo === 'Tasación' && puedeGestionarTasaciones"
+                >
+                  <span class="detalle-label">
+                    Acción Tasación
+                  </span>
+
+                  <button
+                    type="button"
+                    class="btn-tasacion"
+                    [disabled]="getEstadoTasacion(factura) === 'Enviada'"
+                    (click)="marcarTasacionEnviada(factura, $event)"
+                  >
+                    {{
+                      getEstadoTasacion(factura) === 'Enviada'
+                        ? 'Enviada'
+                        : 'Marcar como enviada'
+                    }}
+                  </button>
+                </div>
+
+                <div
+                  class="detalle-item detalle-wide"
+                  *ngIf="factura.tuneoSeleccionados"
+                >
+                  <span class="detalle-label">
+                    Tuneo Seleccionado
+                  </span>
+
+                  <span class="detalle-value">
+                    {{ factura.tuneoSeleccionados }}
+                  </span>
+                </div>
+
+              </div>
+
+              @if (deleteConfirmation() === factura.id) {
+                <div class="billing-confirm" role="group" [attr.aria-label]="'Confirmar eliminación de factura ' + factura.id">
+                  <div>
+                    <strong>¿Eliminar la factura #{{ factura.id }}?</strong>
+                    <p>Se descontará de la facturación y las estadísticas de la demo.</p>
+                  </div>
+                  <div class="alerta-actions">
+                    <button type="button" class="btn-eliminar" (click)="confirmarEliminar(factura)">Sí, eliminar</button>
+                    <button type="button" class="btn-alerta-secundario" (click)="deleteConfirmation.set(null)">Cancelar</button>
+                  </div>
+                </div>
+              }
+
+            </td>
+
+          </tr>
+
+        </ng-container>
+
+      </tbody>
+
+    </table>
+
+    <div
+      class="sin-resultados"
+      *ngIf="facturas.length === 0"
+    >
+      @if (service.invoices().length === 0) {
+        <strong>Todavía no hay facturas registradas.</strong>
+        <p>Genera una factura desde el módulo Factura para verla aquí.</p>
+        <a class="btn-limpiar empty-invoice-link" routerLink="/demo/fivem-gestion-taller" [queryParams]="{ modulo: 'factura' }">Crear factura</a>
+      } @else {
+        No hay facturas que coincidan con los filtros.
+        <button type="button" class="btn-alerta-secundario empty-clear" (click)="limpiar()">Limpiar filtros</button>
+      }
+    </div>
+
+  </div>
+
+  <div
+    class="paginacion-container"
+    *ngIf="totalFacturas > 0"
+  >
+
+    <div class="paginacion-info">
+      Mostrando
+      {{ inicioMostrado }}
+      -
+      {{ finMostrado }}
+      de
+      {{ totalFacturas }}
+      facturas
+    </div>
+
+    <div class="paginacion-controls">
+
+      <button
+        type="button"
+        class="btn-page"
+        [disabled]="paginaActual === 1" aria-label="Página anterior"
+        (click)="paginaAnterior()"
+      >
+        ←
+      </button>
+
+      <button
+        type="button"
+        class="btn-page"
+        *ngFor="let pagina of paginasVisibles"
+        [class.active]="pagina === paginaActual" [attr.aria-current]="pagina === paginaActual ? 'page' : null"
+        (click)="irAPagina(pagina)"
+      >
+        {{ pagina }}
+      </button>
+
+      <button
+        type="button"
+        class="btn-page"
+        [disabled]="paginaActual === totalPaginas" aria-label="Página siguiente"
+        (click)="paginaSiguiente()"
+      >
+        →
+      </button>
+
+    </div>
+
+  </div>
+
+</div>

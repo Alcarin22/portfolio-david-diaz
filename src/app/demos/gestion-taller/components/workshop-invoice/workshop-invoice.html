@@ -369,10 +369,11 @@
           <strong>Facturación generada correctamente</strong>
           <p>{{ batch.invoices.length }} factura(s) · {{ batch.total | currency:'USD':'symbol':'1.0-0' }} · {{ lastInvoiceIds }}</p>
           @if (invoiceService.persisted()) {
-            <p class="text-xs">Las facturas quedan guardadas en esta demo. El listado de Facturación llegará en la siguiente fase.</p>
+            <p class="text-xs">Las facturas quedan guardadas en esta demo.</p>
           } @else {
             <p class="text-xs">Las facturas están en memoria. El almacenamiento local no está disponible.</p>
           }
+          <a class="billing-receipt-link" routerLink="/demo/fivem-gestion-taller" [queryParams]="{ modulo: 'facturacion' }">Ver facturación →</a>
         </div>
       }
     </article>

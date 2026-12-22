@@ -30,3 +30,5 @@
 .invoice-toast-error .invoice-toast-icon { background: rgba(239,68,68,.18); color: #ffb4b4; }
 .invoice-toast-close { margin-left: auto; padding: 6px; font-size: 20px; color: #f5f7fb; flex-shrink: 0; line-height: 1; background: transparent; }
 @media (max-width: 480px) { .invoice-page { padding-inline: 14px; } .invoice-toast { top: 18px; right: 18px; } }
+
+.billing-receipt-link { display: inline-block; margin-top: 12px; font-weight: 700; font-size: .9rem; color: var(--text-primary); text-decoration: underline; text-underline-offset: 3px; }

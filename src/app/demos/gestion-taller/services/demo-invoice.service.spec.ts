@@ -51,4 +51,27 @@ describe('DemoInvoiceService', () => {
     expect(service.draft('employee').length).toBe(1);
     expect(service.invoices().length).toBe(0);
   });
+  it('persists management changes, restricts permissions and never reuses a deleted invoice id', () => {
+    const service = TestBed.inject(DemoInvoiceService);
+    service.add('employee', { tipo: 'Tasación', matricula: 'DEMO', modelo: 'Demo GT', estado: 'SERIE' });
+    const appraisal = service.generate('employee')!.invoices[0];
+    service.add('manager', { tipo: 'Items', item: 'Kit Reparación', cantidad: 2 });
+    const items = service.generate('manager')!.invoices[0];
+    service.add('admin', { tipo: 'Reparación', gravedad: 'Basica (1-2)' });
+
+    expect(service.markAppraisalSent('employee', appraisal.id)).toBe(false);
+    expect(service.markAppraisalSent('admin', items.id)).toBe(false);
+    expect(service.markAppraisalSent('manager', appraisal.id)).toBe(true);
+    expect(service.markAppraisalSent('admin', appraisal.id)).toBe(false);
+    expect(service.deleteInvoice('manager', items.id)).toBe(false);
+    expect(service.deleteInvoice('employee', items.id)).toBe(false);
+    expect(service.deleteInvoice('admin', items.id)).toBe(true);
+    expect(service.deleteInvoice('admin', items.id)).toBe(false);
+    const restored = TestBed.runInInjectionContext(() => new DemoInvoiceService());
+    expect(restored.invoices().map(i => i.id)).toEqual([appraisal.id]);
+    expect(restored.invoices()[0].appraisalStatus).toBe('Enviada');
+    expect(restored.draft('admin').length).toBe(1);
+    expect(restored.generate('admin')?.invoices[0].id).toBe(items.id + 1);
+  });
+
 });

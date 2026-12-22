@@ -3,6 +3,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { DemoInvoice, InvoiceLine, InvoicePayload, isInvoiceType, quoteInvoice } from '../models/demo-invoice';
 import { DemoProfileId, DEMO_PROFILES, findDemoProfile } from '../models/demo-profile';
 import { DemoWorkshopService } from './demo-workshop.service';
+import { canDeleteInvoice, canManageAppraisals } from '../models/demo-billing';
 
 export const DEMO_INVOICES_KEY = 'portfolio.demo.gestion-taller.invoices.v1';
 type Drafts = Record<DemoProfileId, readonly InvoiceLine[]>;
@@ -135,6 +136,25 @@ export class DemoInvoiceService {
     // Single snapshot: saves created invoices and removes the draft in the same write.
     this.commit({ drafts: { ...state.drafts, [profileId]: [] }, invoices: [...state.invoices, ...invoices], nextId: state.nextId + invoices.length });
     return { invoices, total: invoices.reduce((sum,i) => sum + i.total,0) };
+  }
+
+  /** Demo permissions are enforced in the data layer as well as the UI. */
+  deleteInvoice(actor: DemoProfileId, id: number): boolean {
+    if (!canDeleteInvoice(actor)) return false;
+    const state = this.store();
+    if (!state.invoices.some(invoice => invoice.id === id)) return false;
+    this.commit({ ...state, invoices: state.invoices.filter(invoice => invoice.id !== id) });
+    return true;
+  }
+
+  markAppraisalSent(actor: DemoProfileId, id: number): boolean {
+    if (!canManageAppraisals(actor)) return false;
+    const state = this.store();
+    if (!state.invoices.some(invoice => invoice.id === id && invoice.tipo === 'Tasación' &&
+      invoice.appraisalStatus === 'Pendiente')) return false;
+    this.commit({ ...state, invoices: state.invoices.map(invoice => invoice.id === id
+      ? { ...invoice, appraisalStatus: 'Enviada' as const } : invoice) });
+    return true;
   }
 
   private restore(): void {

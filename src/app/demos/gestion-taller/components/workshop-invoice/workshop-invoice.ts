@@ -1,6 +1,7 @@
 import { Component, OnDestroy, inject, input, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { DemoProfile } from '../../models/demo-profile';
 import {
   APPRAISAL_PRICES, COSMETIC_OPTIONS, FULL_TUNING_PRICES, INVOICE_TYPES, ITEM_PRICES,
@@ -10,7 +11,7 @@ import { BatchResult, DemoInvoiceService } from '../../services/demo-invoice.ser
 
 @Component({
   selector: 'app-workshop-invoice',
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './workshop-invoice.html',
   styleUrl: './workshop-invoice.css',
 })
