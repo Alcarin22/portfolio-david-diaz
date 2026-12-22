@@ -1,0 +1,159 @@
+<section class="vehiculos-page">
+  <div class="vehiculos-view" [attr.inert]="modal() ? '' : null">
+    <header class="vehiculos-header">
+      <div>
+        <h1>Vehículos</h1>
+        <p>Catálogo de vehículos disponibles en el servidor.</p>
+      </div>
+      @if (canManage()) {
+        <button type="button" class="btn btn-primary btn-add" (click)="add()"><span aria-hidden="true">+</span> Añadir vehículo</button>
+      }
+    </header>
+
+    @if (feedback()) { <p class="feedback" role="status">{{ feedback() }}</p> }
+
+    <article class="card filtros-card">
+      <div class="filtros-grid">
+        <div class="form-group form-group-search">
+          <label for="vehicle-search">Buscar</label>
+          <input id="vehicle-search" type="search" [ngModel]="filters().search" (ngModelChange)="search($event)" placeholder="Buscar por marca o modelo…">
+        </div>
+        <div class="form-group">
+          <label for="vehicle-brand">Marca</label>
+          <select id="vehicle-brand" [ngModel]="filters().brand" (ngModelChange)="brand($event)">
+            <option value="">Todas las marcas</option>
+            @for (brand of brands(); track brand) { <option [value]="brand">{{ brand }}</option> }
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="vehicle-category">Categoría</label>
+          <select id="vehicle-category" [ngModel]="filters().category" (ngModelChange)="category($event)">
+            <option value="">Todas las categorías</option>
+            @for (category of categories(); track category) { <option [value]="category">{{ category }}</option> }
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="vehicle-sort">Ordenar</label>
+          <select id="vehicle-sort" [ngModel]="filters().sort" (ngModelChange)="sort($event)">
+            <option value="marca">Marca</option>
+            <option value="modelo">Modelo</option>
+            <option value="categoria">Categoría</option>
+            <option value="precio-asc">Precio menor a mayor</option>
+            <option value="precio-desc">Precio mayor a menor</option>
+          </select>
+        </div>
+        <button type="button" class="btn btn-secondary" (click)="reset()">Limpiar filtros</button>
+      </div>
+    </article>
+
+    <div class="stats-grid">
+      <article class="card stat-card main-stat"><span>Total visibles</span><strong data-stat="vehicles" aria-live="polite">{{ visible().length }}</strong></article>
+      <article class="card stat-card"><span>Marcas</span><strong data-stat="brands">{{ brands().length }}</strong></article>
+      <article class="card stat-card"><span>Categorías</span><strong data-stat="categories">{{ categories().length }}</strong></article>
+    </div>
+
+    @if (visible().length) {
+      <div class="vehiculos-grid">
+        @for (v of visible(); track v.id) {
+          <article class="card vehiculo-card" [attr.data-vehicle-id]="v.id">
+            <button type="button" class="vehiculo-image" (click)="detail(v)" [attr.aria-label]="'Ver detalle de '+v.marca+' '+v.modelo">
+              @if (image(v); as url) {
+                <img [src]="url" [alt]="v.marca+' '+v.modelo" loading="lazy" referrerpolicy="no-referrer" (error)="imageError(v)">
+              } @else {
+                <span aria-hidden="true">{{ v.categoria === 'Motocicletas' ? '🏍️' : v.categoria === 'Comerciales' ? '🚐' : '🚗' }}</span>
+              }
+            </button>
+            <div class="vehiculo-content">
+              <div class="vehiculo-card-actions">
+                <span class="categoria-badge">{{ v.categoria }}</span>
+                @if (!v.activo) { <span class="status-badge inactive">Inactivo</span> }
+              </div>
+              <h2 class="nombre-vehiculo"><span class="nombre-marca">{{ v.marca }}</span> <span class="nombre-modelo">{{ v.modelo }}</span></h2>
+              <div class="vehiculo-meta"><span>{{ v.marca }}</span><strong>{{ price(v.precio) }}</strong></div>
+              <button type="button" class="btn btn-primary btn-detail" (click)="detail(v)" [attr.aria-label]="'Ver detalle de '+v.marca+' '+v.modelo">Ver detalle</button>
+            </div>
+          </article>
+        }
+      </div>
+    } @else {
+      <div class="card empty-card">
+        @if (service.vehicles().length) { No hay vehículos que coincidan con los filtros seleccionados. }
+        @else { No hay vehículos registrados en el catálogo. }
+      </div>
+    }
+  </div>
+
+  @if (modal(); as mode) {
+    <div class="modal-backdrop" (click)="backdrop($event)">
+      <article class="modal-card" [class.compact-modal]="mode === 'delete'" role="dialog" aria-modal="true" aria-labelledby="vehicle-modal-title" (keydown)="handleKeys($event)">
+        @if (mode === 'detail') {
+          @if (selected(); as v) {
+            <button type="button" class="modal-close floating-close" id="vehicle-modal-close" aria-label="Cerrar detalle" (click)="close()">×</button>
+            <div class="modal-image">
+              @if (image(v); as url) {
+                <img [src]="url" [alt]="v.marca+' '+v.modelo" referrerpolicy="no-referrer" (error)="imageError(v)">
+              } @else { <span aria-hidden="true">{{ v.categoria === 'Motocicletas' ? '🏍️' : v.categoria === 'Comerciales' ? '🚐' : '🚗' }}</span> }
+            </div>
+            <div class="modal-content">
+              <div class="vehiculo-card-actions">
+                <span class="categoria-badge">{{ v.categoria }}</span>
+                <span class="status-badge" [class.active]="v.activo" [class.inactive]="!v.activo">{{ v.activo ? 'Activo' : 'Inactivo' }}</span>
+              </div>
+              <h2 class="nombre-vehiculo" id="vehicle-modal-title"><span class="nombre-marca">{{ v.marca }}</span> <span class="nombre-modelo">{{ v.modelo }}</span></h2>
+              <div class="detalle-grid">
+                <div><span>Marca</span><strong>{{ v.marca }}</strong></div>
+                <div><span>Modelo</span><strong>{{ v.modelo }}</strong></div>
+                <div><span>Categoría</span><strong>{{ v.categoria }}</strong></div>
+                <div><span>Precio</span><strong>{{ price(v.precio) }}</strong></div>
+              </div>
+              @if (canManage()) {
+                <div class="vehicle-admin-actions">
+                  <button type="button" class="btn btn-editar" (click)="edit()">Editar</button>
+                  <button type="button" class="btn btn-delete" (click)="requestDelete()">Eliminar</button>
+                </div>
+              }
+            </div>
+          }
+        } @else {
+          <header class="modal-header">
+            <div>
+              <h2 id="vehicle-modal-title">{{ mode === 'delete' ? 'Eliminar vehículo' : selectedId() === null ? 'Añadir vehículo' : 'Editar vehículo' }}</h2>
+              @if (mode === 'editor') { <p>Gestiona los datos del vehículo en el catálogo de la demo.</p> }
+            </div>
+            <button type="button" class="modal-close" aria-label="Cerrar modal" (click)="cancel()">×</button>
+          </header>
+          @if (mode === 'editor') {
+            <form (ngSubmit)="save()" novalidate>
+              <div class="modal-content edicion-form">
+                <div class="form-group"><label for="editar-marca">Marca *</label><input id="editar-marca" name="marca" [(ngModel)]="draft.marca" [maxlength]="maxText" required list="vehicle-brand-list"><datalist id="vehicle-brand-list">@for (brand of brands(); track brand) { <option [value]="brand"></option> }</datalist></div>
+                <div class="form-group"><label for="editar-modelo">Modelo *</label><input id="editar-modelo" name="modelo" [(ngModel)]="draft.modelo" [maxlength]="maxText" required></div>
+                <div class="form-group"><label for="editar-categoria">Categoría *</label><input id="editar-categoria" name="categoria" [(ngModel)]="draft.categoria" [maxlength]="maxText" required list="vehicle-category-list"><datalist id="vehicle-category-list">@for (category of categories(); track category) { <option [value]="category"></option> }</datalist></div>
+                <div class="form-group"><label for="editar-precio">Precio ($) *</label><input id="editar-precio" name="precio" type="number" min="0" [max]="maxPrice" step="1" [(ngModel)]="draft.precio" required></div>
+                <div class="form-group edicion-full">
+                  <label for="editar-imagen">URL de imagen (opcional)</label>
+                  <input id="editar-imagen" name="imagenUrl" type="url" [(ngModel)]="draft.imagenUrl" [maxlength]="maxUrl" placeholder="https://…" aria-describedby="vehicle-image-help">
+                  <small id="vehicle-image-help">Sin imagen se muestra un icono. Si introduces una URL HTTPS, el navegador cargará la imagen desde esa dirección.</small>
+                </div>
+                <div class="form-group edicion-full"><label class="edicion-check"><input id="editar-activo" type="checkbox" name="activo" [(ngModel)]="draft.activo"> Vehículo activo</label></div>
+                @if (error()) { <p class="error-edicion edicion-full" role="alert">{{ error() }}</p> }
+              </div>
+              <footer class="modal-footer">
+                <button type="button" class="btn btn-secondary" (click)="cancel()">Cancelar</button>
+                <button type="submit" class="btn btn-primary">{{ selectedId() === null ? 'Añadir vehículo' : 'Guardar cambios' }}</button>
+              </footer>
+            </form>
+          } @else {
+            <div class="modal-content">
+              <p>¿Quieres eliminar <strong>{{ selected()?.marca }} {{ selected()?.modelo }}</strong> del catálogo de la demo? Esta acción no se puede deshacer.</p>
+              @if (error()) { <p class="error-edicion" role="alert">{{ error() }}</p> }
+            </div>
+            <footer class="modal-footer">
+              <button type="button" class="btn btn-secondary" id="vehicle-cancel-delete" (click)="cancel()">Cancelar</button>
+              <button type="button" class="btn btn-delete" (click)="confirmDelete()">Eliminar vehículo</button>
+            </footer>
+          }
+        }
+      </article>
+    </div>
+  }
+</section>

@@ -1,0 +1,59 @@
+:host {display:block;width:100%}
+.vehiculos-page {width:100%;padding:24px;color:var(--text-primary)}
+.vehiculos-view {container-type:inline-size}
+.vehiculos-header {display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:22px}
+.vehiculos-header h1 {margin:0 0 6px;font-size:clamp(2rem,3vw,2.8rem);font-weight:900;line-height:1.15}
+.vehiculos-header p {margin:0;color:var(--text-secondary)}
+.card {background:var(--bg-card);border:1px solid var(--border-color);border-radius:18px;padding:18px;box-shadow:var(--shadow-card)}
+.filtros-card {margin-bottom:18px}
+.filtros-grid {display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:14px;align-items:end}
+.form-group {display:grid;gap:8px;min-width:0}
+.form-group label {color:var(--text-secondary);font-size:.84rem;font-weight:700}
+.form-group input,.form-group select {width:100%;min-width:0;box-sizing:border-box;border:1px solid var(--border-color);background:var(--bg-hover);color:var(--text-primary);border-radius:14px;padding:12px 14px;font:inherit;font-size:.88rem}
+.form-group select option {color:var(--text-primary);background:var(--bg-surface)}
+.form-group small {color:var(--text-secondary);font-size:.76rem;line-height:1.5}
+.btn {border:1px solid transparent;border-radius:14px;padding:12px 14px;cursor:pointer;font-weight:900;transition:.2s ease;white-space:nowrap;font-size:.88rem}
+.btn-primary {background:var(--brand-primary);color:var(--text-inverse)}
+.btn-primary:hover {background:var(--brand-primary-hover)}
+.btn-secondary,.btn-editar {background:var(--bg-card);color:var(--text-primary);border-color:var(--border-color)}
+.btn-secondary:hover,.btn-editar:hover {background:var(--bg-hover)}
+.btn-delete {background:var(--danger-soft);color:var(--danger);border-color:rgba(239,68,68,.3)}
+.btn-delete:hover {border-color:var(--danger)}
+.btn:hover {transform:translateY(-1px)}
+button:focus-visible,input:focus-visible,select:focus-visible {outline:2px solid var(--text-secondary);outline-offset:3px}
+.btn-add {display:inline-flex;align-items:center;gap:8px}
+.btn-add span {font-size:1.3rem;line-height:1}
+.stats-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-bottom:18px}
+.stat-card {display:grid;gap:8px}
+.stat-card span {color:var(--text-secondary);font-size:.84rem}
+.stat-card strong {font-size:1.6rem;font-weight:800}
+.main-stat {background:var(--brand-primary)}
+.main-stat span {color:rgba(255,255,255,.82)}
+.main-stat strong {color:var(--text-inverse)}
+.vehiculos-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:18px}
+.vehiculo-card {display:flex;flex-direction:column;min-width:0;padding:0;overflow:hidden;transition:.2s ease}
+.vehiculo-card:hover {transform:translateY(-3px);border-color:var(--border-color)}
+.vehiculo-image {width:100%;aspect-ratio:16/9;background:var(--bg-hover);display:grid;place-items:center;font-size:3rem;overflow:hidden;border:0;border-bottom:1px solid var(--border-soft);cursor:pointer}
+.vehiculo-image:focus-visible {outline-offset:-3px}
+.vehiculo-image img {width:100%;height:100%;object-fit:cover}
+.vehiculo-content {padding:16px;display:grid;gap:12px;flex:1;align-content:space-between}
+.vehiculo-card-actions {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.categoria-badge,.status-badge {width:fit-content;display:inline-flex;align-items:center;padding:6px 10px;border-radius:999px;font-size:.78rem;font-weight:800;max-width:100%;overflow-wrap:anywhere}
+.categoria-badge {background:var(--brand-primary-soft);border:1px solid var(--border-color);color:var(--text-primary)}
+.status-badge.active {background:var(--success-soft);color:var(--success);border:1px solid rgba(16,185,129,.22)}
+.status-badge.inactive {background:var(--danger-soft);color:var(--danger);border:1px solid rgba(239,68,68,.22)}
+.nombre-vehiculo {margin:0;font-weight:900;line-height:1.22;overflow-wrap:anywhere}
+.vehiculo-content h2 {font-size:1.15rem}
+.nombre-marca {color:var(--text-primary)}
+.nombre-modelo {color:var(--vehicle-accent,#004a8f)}
+:host-context(.dark-mode) {--vehicle-accent:#73baf0}
+.vehiculo-meta {display:flex;justify-content:space-between;gap:12px;color:var(--text-secondary);font-size:.9rem;align-items:baseline}
+.vehiculo-meta span {min-width:0;overflow-wrap:anywhere}
+.vehiculo-meta strong {color:var(--vehicle-accent,#004a8f);white-space:nowrap;font-weight:800}
+.btn-detail {width:100%}
+.empty-card {text-align:center;padding:22px;color:var(--text-secondary)}
+.feedback {margin:0 0 18px;padding:12px 15px;border-radius:12px;border:1px solid var(--success);background:var(--success-soft);color:var(--success)}
+@container (max-width:1100px) {.filtros-grid {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (max-width:510px) {.filtros-grid{grid-template-columns:1fr}.vehiculos-header{align-items:stretch;flex-direction:column}.btn-add{justify-content:center}.stats-grid{gap:8px}.stat-card{padding:10px}.stat-card strong{font-size:1.3rem}.stat-card span{font-size:.72rem}}
+@media(max-width:640px) {.vehiculos-page{padding:8px}}
+@media(prefers-reduced-motion:reduce) {.btn,.vehiculo-card {transition:none}.btn:hover,.vehiculo-card:hover {transform:none}}
