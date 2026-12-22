@@ -10,6 +10,8 @@ import { WorkshopBilling } from '../workshop-billing/workshop-billing';
 import { WorkshopPrimas } from '../workshop-primas/workshop-primas';
 import { WorkshopPrices } from '../workshop-prices/workshop-prices';
 import { WorkshopShifts } from '../workshop-shifts/workshop-shifts';
+import { WorkshopAgreements } from '../workshop-agreements/workshop-agreements';
+import { DemoAgreementService } from '../../services/demo-agreement.service';
 import { DemoInvoiceService } from '../../services/demo-invoice.service';
 
 const MODULES = [
@@ -28,7 +30,7 @@ const MODULES = [
 
 @Component({
   selector: 'app-workshop-shell',
-  imports: [RouterLink, WorkshopDashboard, WorkshopInvoice, WorkshopBilling, WorkshopPrimas, WorkshopPrices, WorkshopShifts],
+  imports: [RouterLink, WorkshopDashboard, WorkshopInvoice, WorkshopBilling, WorkshopPrimas, WorkshopPrices, WorkshopShifts, WorkshopAgreements],
   templateUrl: './workshop-shell.html',
   styleUrls: ['./workshop-theme.css', './workshop-shell.css'],
 })
@@ -37,6 +39,7 @@ export class WorkshopShell {
   readonly logoutRequested = output<void>();
   readonly workshop = inject(DemoWorkshopService);
   readonly invoiceService = inject(DemoInvoiceService);
+  readonly agreementService = inject(DemoAgreementService);
   readonly auth = inject(DemoAuthService);
   private readonly route = inject(ActivatedRoute);
   private readonly params = toSignal(this.route.queryParamMap, { initialValue: this.route.snapshot.queryParamMap });

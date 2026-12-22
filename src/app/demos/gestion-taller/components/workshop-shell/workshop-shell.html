@@ -47,7 +47,7 @@
   <main id="contenido" tabindex="-1" class="main-content">
     <div class="demo-banner">
       <span>Entorno de demostración · Datos ficticios</span>
-      @if (!auth.persisted() || !workshop.persisted() || !invoiceService.persisted()) {
+      @if (!auth.persisted() || !workshop.persisted() || !invoiceService.persisted() || !agreementService.persisted()) {
         <span role="status">Almacenamiento local no disponible. Los cambios pueden perderse al recargar.</span>
       }
     </div>
@@ -68,12 +68,14 @@
       <app-workshop-prices />
     } @else if (activeModule().id === 'fichajes') {
       <app-workshop-shifts />
+    } @else if (activeModule().id === 'convenios') {
+      <app-workshop-agreements [profile]="profile()" />
     } @else {
       <section class="module-placeholder">
         <div class="module-placeholder-card">
           <span class="module-icon" aria-hidden="true">{{ activeModule().icon }}</span>
           <h1 id="demo-step-heading" tabindex="-1">{{ activeModule().title }}</h1>
-          <p>Este módulo está en preparación. Mientras tanto, puedes explorar el dashboard, probar los fichajes, crear y consultar facturas, revisar tus primas y consultar los precios.</p>
+          <p>Este módulo está en preparación. Mientras tanto, puedes explorar el dashboard, probar los fichajes, crear y consultar facturas, revisar tus primas, consultar los precios y los convenios.</p>
           <a class="module-back" routerLink="/demo/fivem-gestion-taller">Volver a Inicio</a>
         </div>
       </section>

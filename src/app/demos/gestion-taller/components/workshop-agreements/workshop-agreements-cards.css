@@ -1,0 +1,38 @@
+.convenios-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:16px}
+.convenio-card {min-width:0;border:1px solid var(--border-soft);border-radius:16px;background:var(--bg-hover);overflow:hidden;transition:border-color .2s}
+.convenio-card:hover,.convenio-abierto {border-color:var(--border-color)}
+.convenio-inactivo .convenio-summary-text strong {color:var(--text-secondary)}
+.convenio-summary {display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:74px;padding:14px 16px;border:0;background:transparent;color:var(--text-primary);cursor:pointer;text-align:left}
+.convenio-summary:focus-visible {outline-offset:-3px}
+.convenio-summary-main {display:flex;align-items:center;gap:10px;min-width:0}
+.convenio-chevron {flex:none;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--bg-card-secondary);color:var(--text-primary);font-size:1.6rem;line-height:1;transition:transform .2s}
+.convenio-chevron.open {transform:rotate(90deg)}
+.convenio-summary-text {min-width:0;overflow-wrap:anywhere}
+.convenio-summary-text strong {font-size:1rem;font-weight:800}
+.convenio-local-label {margin-bottom:3px}
+.convenio-detail {display:grid;gap:14px;padding:16px;border-top:1px solid var(--border-soft);background:var(--bg-card)}
+.convenio-info-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.info-box {display:grid;gap:5px;padding:10px 12px;border-radius:12px;background:var(--bg-hover);border:1px solid var(--border-soft)}
+.info-box span {color:var(--text-secondary);font-size:.75rem}
+.info-box strong {font-size:.88rem}
+.condiciones-box {padding:13px;border-radius:13px;background:rgba(244,180,0,.055);border:1px solid rgba(244,180,0,.2);min-width:0}
+.condiciones-local-box {background:rgba(42,84,214,.06);border-color:rgba(78,113,224,.22)}
+.condiciones-title {display:flex;align-items:center;gap:8px;margin-bottom:8px;overflow-wrap:anywhere}
+.condiciones-title strong {font-size:.86rem;min-width:0}
+.condiciones-icon {display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:32px;height:24px;padding:0 7px;border-radius:7px;background:var(--brand-primary-soft);color:var(--text-primary);font-size:.68rem;font-weight:900}
+.local-icon {font-size:.9rem}
+.condiciones-box p {margin:0;color:var(--text-primary);font-size:.87rem;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.condiciones-box .empty-text {color:var(--text-secondary);font-style:italic}
+.btn-file {display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;background:var(--bg-hover);color:var(--text-primary);border-color:var(--border-color)}
+.btn-file small {min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-secondary);font-weight:600}
+.sin-archivo,.categoria-vacia {display:flex;align-items:center;justify-content:center;border:1px dashed var(--border-color);border-radius:12px;color:var(--text-secondary);text-align:center;font-size:.82rem;padding:10px}
+.sin-archivo {min-height:44px}
+.categoria-vacia {min-height:100px;flex-direction:column;gap:6px}
+.categoria-vacia span {font-size:1.45rem}
+.categoria-vacia p {margin:0}
+.convenio-admin-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-top:14px;border-top:1px solid var(--border-soft)}
+.feedback {margin:0;padding:13px 15px;border:1px solid var(--success);border-radius:12px;background:var(--success-soft);color:var(--success)}
+@container (max-width:840px) {.convenios-grid {grid-template-columns:1fr}}
+@container (max-width:440px) {.convenios-header {align-items:stretch;flex-direction:column}.btn-add {justify-content:center}.categoria-header {align-items:flex-start;flex-direction:column}.card {padding:12px}.convenio-summary,.convenio-detail {padding:12px}}
+@media(max-width:640px) {.convenios-page {padding:8px}}
+@media(prefers-reduced-motion:reduce) {.btn,.convenio-card,.convenio-chevron {transition:none}.btn:hover {transform:none}}
