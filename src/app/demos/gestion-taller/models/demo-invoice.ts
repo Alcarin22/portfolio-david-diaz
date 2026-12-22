@@ -3,7 +3,7 @@ import { DemoProfileId } from './demo-profile';
 export const INVOICE_TYPES = ['Reparación', 'Items', 'Tasación', 'Full Tuning', 'Tuneo'] as const;
 export type InvoiceType = typeof INVOICE_TYPES[number];
 
-// Shared catalog for Factura and the later Precios module.
+// Shared catalog for Factura and Precios.
 // Tariffs from the supplied frontend's Precios page. Appraisal prices are demo assumptions.
 export const REPAIR_PRICES = [
   { id: 1, tipo: 'Basica (1-2)', precio: 600 }, { id: 2, tipo: 'Media (3-4)', precio: 700 },

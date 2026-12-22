@@ -1,0 +1,161 @@
+:host {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  container-type: inline-size;
+}
+
+.precios-page {
+  padding: 24px;
+  min-width: 0;
+  color: var(--text-primary);
+}
+
+.prices-view {
+  display: grid;
+  gap: 18px;
+  width: 100%;
+}
+
+.prices-header {
+  text-align: center;
+}
+
+.prices-header h1 {
+  font-size: clamp(2rem, 3vw, 2.8rem);
+  font-weight: 800;
+  margin: 0 0 8px;
+}
+
+.prices-header p {
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 18px;
+  padding: 18px;
+  box-shadow: var(--shadow-card);
+}
+
+.prices-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas:
+    "full repair tuning"
+    "full items agreements"
+    "full items appraisals";
+  gap: 18px;
+  align-items: start;
+}
+
+.price-table-card {
+  padding: 0;
+  overflow: hidden;
+  min-width: 0;
+}
+
+[data-category="full-tuning"] { grid-area: full; }
+[data-category="reparaciones"] { grid-area: repair; }
+[data-category="tuneo"] { grid-area: tuning; }
+[data-category="items"] { grid-area: items; }
+[data-category="convenios"] { grid-area: agreements; }
+[data-category="tasaciones"] { grid-area: appraisals; }
+
+.price-table-title {
+  padding: 18px;
+  margin-bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.price-table-title h2 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.price-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.price-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 0;
+}
+
+.price-table th,
+.price-table td {
+  text-align: left;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border-soft);
+  vertical-align: middle;
+}
+
+.price-table th {
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 700;
+}
+
+.price-table td {
+  color: var(--text-primary);
+  font-size: 0.92rem;
+}
+
+.price-table th:last-child,
+.price-table td:last-child {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.price-table tbody tr {
+  transition: 0.2s ease;
+}
+
+.price-table tbody tr:hover {
+  background: var(--bg-hover);
+}
+
+.price-table tbody tr td:last-child {
+  color: var(--brand-primary);
+  font-weight: 800;
+}
+
+.price-note {
+  padding: 13px 14px;
+  color: var(--text-secondary);
+  font-size: .82rem;
+  line-height: 1.55;
+  margin: 0;
+  background: var(--bg-hover);
+}
+:host-context(.dark-mode) .price-table tbody tr td:last-child {
+  color: var(--text-primary);
+}
+@container (max-width: 1040px) {
+  .prices-layout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "full repair"
+      "full tuning"
+      "items agreements"
+      "items appraisals";
+  }
+}
+@container (max-width: 650px) {
+  .precios-page { padding: 18px; }
+  .prices-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "full" "repair" "tuning" "items" "agreements" "appraisals";
+  }
+}

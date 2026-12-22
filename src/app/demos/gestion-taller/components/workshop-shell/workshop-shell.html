@@ -64,12 +64,14 @@
       <app-workshop-billing [profile]="profile()" />
     } @else if (activeModule().id === 'primas') {
       <app-workshop-primas [profile]="profile()" />
+    } @else if (activeModule().id === 'precios') {
+      <app-workshop-prices />
     } @else {
       <section class="module-placeholder">
         <div class="module-placeholder-card">
           <span class="module-icon" aria-hidden="true">{{ activeModule().icon }}</span>
           <h1 id="demo-step-heading" tabindex="-1">{{ activeModule().title }}</h1>
-          <p>Este módulo está en preparación. Mientras tanto, puedes explorar el dashboard, probar los fichajes, crear y consultar facturas y revisar tus primas.</p>
+          <p>Este módulo está en preparación. Mientras tanto, puedes explorar el dashboard, probar los fichajes, crear y consultar facturas, revisar tus primas y consultar los precios.</p>
           <a class="module-back" routerLink="/demo/fivem-gestion-taller">Volver a Inicio</a>
         </div>
       </section>

@@ -1,0 +1,40 @@
+<section class="precios-page">
+  <div class="prices-view">
+    <header class="prices-header">
+      <h1>Precios</h1>
+      <p>Consulta rápida de precios del taller.</p>
+    </header>
+
+    <div class="prices-layout">
+      @for (section of sections; track section.id) {
+        <article class="card price-table-card"
+          [attr.data-category]="section.id">
+          <div class="price-table-title">
+            <h2 [id]="'prices-title-' + section.id">{{ section.title }}</h2>
+          </div>
+          <div class="price-table-wrapper">
+            <table class="price-table" [attr.aria-labelledby]="'prices-title-' + section.id">
+              <thead>
+                <tr>
+                  <th scope="col">Tipo</th>
+                  <th scope="col">{{ section.id === 'convenios' ? 'Descuento' : 'Precio' }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of section.rows; track $index) {
+                  <tr>
+                    <td>{{ row.label }}</td>
+                    <td>{{ formatPrice(row) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          @if (section.description) {
+            <p class="price-note">{{ section.description }}</p>
+          }
+        </article>
+      }
+    </div>
+  </div>
+</section>

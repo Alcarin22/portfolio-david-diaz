@@ -8,6 +8,7 @@ import { WorkshopDashboard } from '../workshop-dashboard/workshop-dashboard';
 import { WorkshopInvoice } from '../workshop-invoice/workshop-invoice';
 import { WorkshopBilling } from '../workshop-billing/workshop-billing';
 import { WorkshopPrimas } from '../workshop-primas/workshop-primas';
+import { WorkshopPrices } from '../workshop-prices/workshop-prices';
 import { DemoInvoiceService } from '../../services/demo-invoice.service';
 
 const MODULES = [
@@ -26,7 +27,7 @@ const MODULES = [
 
 @Component({
   selector: 'app-workshop-shell',
-  imports: [RouterLink, WorkshopDashboard, WorkshopInvoice, WorkshopBilling, WorkshopPrimas],
+  imports: [RouterLink, WorkshopDashboard, WorkshopInvoice, WorkshopBilling, WorkshopPrimas, WorkshopPrices],
   templateUrl: './workshop-shell.html',
   styleUrls: ['./workshop-theme.css', './workshop-shell.css'],
 })

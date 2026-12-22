@@ -133,7 +133,7 @@ Se reutilizan el menú lateral, la paleta clara/oscura y la plantilla del dashbo
 - Los perfiles son independientes, y un turno activo se mantiene al cerrar sesión o cambiar de módulo. El taller está abierto si hay algún perfil fichado. Los datos históricos se generan en la primera visita; no se utilizan datos de empleados reales.
 - Permisos provisionales de demostración: Administración solo aparece para Administrador; Administrador y Encargado pueden seleccionar fichaje de Seguridad, Empleado solo de Mecánica. No constituyen controles de seguridad reales.
 - Prima estimada del 50 % de la facturación ficticia más horas extraordinarias (véase D6) y rendimiento ilustrativo con objetivos de 2,5 servicios/h, 6.000 $/h y 20 h/semana; pesos 40/35/25. No representan la fórmula real del backend. Los servicios históricos son ficticios; las nuevas facturas de D4 se incorporan a las estadísticas sin duplicar estos datos históricos.
-- Prueba los tres perfiles, inicia y finaliza un turno, recarga para comprobar su persistencia, cambia de tema y navega por el menú. Factura se incorpora en D4, Facturación en D5 y Primas en D6; los módulos restantes siguen en preparación.
+- Prueba los tres perfiles, inicia y finaliza un turno, recarga para comprobar su persistencia, cambia de tema y navega por el menú. Factura se incorpora en D4, Facturación en D5, Primas en D6 y Precios en D7; los módulos restantes siguen en preparación.
 
 
 ## Demo de Gestión Taller: creación de facturas (D4)
@@ -162,3 +162,11 @@ Se reutilizan el menú lateral, la paleta clara/oscura y la plantilla del dashbo
 - Semanas de lunes a domingo en calendario local, número de semana ISO con año correcto; turno abierto hasta el instante actual y duración repartida si atraviesa una semana. Los totales agregados de D3 se imputan solo a la semana de inicio del turno y se identifican como facturación histórica sin factura individual. Las facturas D4/D5 se suman como registros independientes, con su importe emitido original.
 - Cada perfil solo ve sus propias facturas y primas. El récord global es el mayor importe semanal individual de cualquier perfil en semanas anteriores a la seleccionada; el personal usa el mismo criterio para el perfil en sesión. El gráfico y la tabla muestran hasta seis semanas (la seleccionada y las cinco anteriores con actividad).
 - No hay cambios en las claves de almacenamiento existentes.
+
+
+## Demo de Gestión Taller: precios (D7)
+
+- `components/workshop-prices/` adapta las tablas originales de consulta, con la misma paleta de día/noche, una distribución responsive basada en el ancho disponible dentro del taller y las seis categorías Full Tuning, Reparaciones, Tuneo, Items, Convenios y Tasaciones.
+- `models/demo-prices.ts` proyecta directamente las constantes y las funciones de cálculo de `models/demo-invoice.ts` (incluidos grúa, tarifa LSPD, porcentaje de rendimiento y tarifas estéticas). Los importes se formatean como dólares sin decimales con miles separados por puntos.
+- No se duplican las tarifas de facturación y no se cambian importes existentes. Para convenios, 10 % y 15 % se muestran como referencias del frontend original; el único descuento aplicado al activar el convenio en la demo es el 20 %, tal como hacía D4. Las dos tarifas de tasación siguen siendo orientativas.
+- Disponible en los tres perfiles. Es un catálogo de consulta, como la pantalla original; la edición de precios se reserva para una futura fase de Administración. No requiere peticiones de red ni claves nuevas de almacenamiento. Facturas emitidas y borradores se conservan.
