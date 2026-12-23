@@ -203,3 +203,10 @@ Se reutilizan el menú lateral, la paleta clara/oscura y la plantilla del dashbo
 - Cada página cuenta con una alternativa HTML legible por tecnologías de asistencia, con fallback automático si falla la imagen. Se conservan el modo día/noche, los controles de navegador y la presentación responsive. El lector empieza por la primera página al seleccionar un documento, como en la pantalla original.
 - El módulo es de consulta: no añade claves ni modifica registros en `localStorage`. No requiere servicios externos.
 - Mantenimiento opcional: edita `scripts/demo-normativas-data.json` y ejecuta `python scripts/generate-demo-normativas.py` con ReportLab y Poppler instalados. Regenera los PDF, las imágenes y el catálogo TypeScript. Los archivos generados ya se incluyen, por lo que Angular/Vercel no necesitan Python ni Poppler para compilar o desplegar.
+
+## Demo de Gestión Taller: Manual LSC (D12)
+
+- El apartado Manual LSC abre directamente el visor, como el módulo original. Incluye un PDF ficticio de ocho páginas sobre acceso, fichajes, facturas, facturación, primas, precios, convenios/vehículos y uso de la documentación. No se distribuye el manual interno real.
+- `WorkshopDocumentReader` es un componente compartido por Normativas y Manual LSC: controles de página, PDF local, previsualizaciones, lectura en texto y fallback automático si falla la imagen. Se conserva la selección y vuelta a la lista en Normativas; el Manual no necesita esa lista.
+- Todos los perfiles pueden consultar los documentos. El lector empieza por la primera página al entrar y no añade ni altera datos de `localStorage`.
+- Mantenimiento opcional: edita `scripts/demo-manual-data.json` y ejecuta `python scripts/generate-demo-normativas.py --manual` con ReportLab y Poppler instalados. Regenera únicamente el manual, sus PNG y su catálogo TypeScript. Los archivos estáticos ya están incluidos y no se requieren estas herramientas para compilar o desplegar.

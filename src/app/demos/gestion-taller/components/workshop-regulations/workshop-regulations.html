@@ -5,72 +5,7 @@
   </header>
 
   @if (selected(); as doc) {
-    <article class="visor-card" aria-labelledby="regulation-reader-title">
-      <header class="visor-header">
-        <button type="button" class="btn-secondary btn-back" (click)="back()">← Volver</button>
-        <div class="visor-title">
-          <span aria-hidden="true">{{ doc.icono }}</span>
-          <div>
-            <h2 tabindex="-1" id="regulation-reader-title">{{ doc.titulo }}</h2>
-            <p class="page-status" aria-live="polite" aria-atomic="true">Página {{ currentPage() }} de {{ doc.paginas.length }}</p>
-          </div>
-        </div>
-        <div class="visor-actions">
-          <a class="btn-secondary" [href]="pdfUrl(doc)" target="_blank" rel="noopener noreferrer" aria-label="Abrir PDF en otra pestaña">Abrir PDF</a>
-          <a class="btn-primary" [href]="pdfUrl(doc)" [attr.download]="doc.pdfNombre">Descargar PDF</a>
-        </div>
-      </header>
-
-      <p class="demo-document-note">Documento ficticio de demostración, sin validez en ningún servidor.</p>
-      <nav class="pager-top" aria-label="Navegación por páginas">
-        <button type="button" class="btn-page-main btn-prev" [disabled]="currentPage() === 1" (click)="goTo(currentPage() - 1)">← Página anterior</button>
-        <div class="page-selector">
-          @for (page of pages(); track page) {
-            <button type="button" class="page-dot" [class.active]="page === currentPage()" [attr.aria-current]="page === currentPage() ? 'page' : null" [attr.aria-label]="'Ir a página '+page" (click)="goTo(page)">{{ page }}</button>
-          }
-        </div>
-        <button type="button" class="btn-page-main btn-next" [disabled]="currentPage() === doc.paginas.length" (click)="goTo(currentPage() + 1)">Página siguiente →</button>
-      </nav>
-
-      <div class="viewer-toolbar">
-        <button type="button" class="btn-secondary btn-text" [attr.aria-expanded]="showText() || failedPreview()" [attr.aria-controls]="showText() || failedPreview() ? 'regulation-text' : null" [disabled]="failedPreview()" (click)="toggleText()">{{ failedPreview() ? 'Texto de la página' : showText() ? 'Ver imagen de la página' : 'Leer texto de la página' }}</button>
-      </div>
-      <div class="image-viewer">
-        @if (failedPreview()) {
-          <p class="preview-error" role="status">No se pudo cargar la imagen. Puedes leer el texto de la página o abrir el PDF.</p>
-        }
-        @if (showText() || failedPreview()) {
-          @if (pageContent(); as content) {
-            <article id="regulation-text" class="text-page" aria-label="Texto del documento">
-              <header class="text-doc-header">
-                <p>FiveM Gestión Taller · Documento ficticio</p>
-                <h3>{{ doc.titulo }}</h3>
-                <p>Sin validez en ningún servidor</p>
-              </header>
-              <div class="text-doc-content">
-                <h4>{{ content.titulo }}</h4>
-                <p>{{ content.introduccion }}</p>
-                @for (part of content.apartados; track $index) {
-                  <section class="text-doc-section">
-                    <h5>{{ currentPage() }}.{{ $index+1 }} {{ part.titulo }}</h5>
-                    <p>{{ part.texto }}</p>
-                  </section>
-                }
-                <footer>Página {{ currentPage() }} / {{ doc.paginas.length }}</footer>
-              </div>
-            </article>
-          }
-        } @else if (imageUrl(); as url) {
-          <img class="document-image" [src]="url" [alt]="doc.titulo+' — página '+currentPage()+'. Texto disponible con «Leer texto de la página».'" width="993" height="1404" (error)="onImageError(url)">
-        }
-      </div>
-
-      <nav class="pager-bottom" aria-label="Navegación inferior">
-        <button type="button" class="btn-page-main btn-prev" [disabled]="currentPage() === 1" (click)="goTo(currentPage() - 1, true)">← Página anterior</button>
-        <span>Página {{ currentPage() }} / {{ doc.paginas.length }}</span>
-        <button type="button" class="btn-page-main btn-next" [disabled]="currentPage() === doc.paginas.length" (click)="goTo(currentPage() + 1, true)">Página siguiente →</button>
-      </nav>
-    </article>
+    <app-workshop-document-reader [documentData]="doc" idPrefix="regulation" [canGoBack]="true" (backRequested)="back()" />
   } @else {
     <div class="normativas-grid">
       @for (doc of regulations; track doc.id) {

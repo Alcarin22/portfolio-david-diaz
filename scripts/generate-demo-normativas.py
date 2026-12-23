@@ -5,6 +5,7 @@ The generated assets are committed; Angular/Vercel do not need Python.
 """
 from pathlib import Path
 import json
+import argparse
 import subprocess
 from xml.sax.saxutils import escape
 
@@ -34,8 +35,8 @@ def text(c, value, x, top, width, font='Helvetica', size=12, color=INK, leading=
     p.drawOn(c, x, top-height)
     return top-height
 
-def make_document(doc):
-    folder = ASSETS / doc['id']
+def make_document(doc, assets=ASSETS):
+    folder = assets / doc['id']
     folder.mkdir(parents=True, exist_ok=True)
     file = folder / doc['pdfNombre']
     c = Canvas(str(file), pagesize=A4, pageCompression=1, invariant=1)
@@ -82,7 +83,25 @@ def make_document(doc):
         if p != target: p.rename(target)
     assert len(list(folder.glob('pagina-*.png'))) == total
 
-for doc in DATA:
-    make_document(doc)
-MODEL.write_text('// Generado por scripts/generate-demo-normativas.py. Edita el JSON de origen.\nexport const REGULATION_DATA = '+json.dumps(DATA,ensure_ascii=False,indent=2)+' as const;\n',encoding='utf-8')
-print('Documentos y previsualizaciones generados:', sum(len(d['paginas']) for d in DATA), 'páginas')
+def main():
+    parser = argparse.ArgumentParser(description="Generate static demo document assets")
+    parser.add_argument("--manual", action="store_true", help="Generate the Manual LSC instead of the two regulations")
+    args = parser.parse_args()
+    if args.manual:
+        doc = json.loads((ROOT / "scripts/demo-manual-data.json").read_text(encoding="utf-8"))
+        make_document(doc, ROOT / "public/demos/gestion-taller/assets")
+        target = ROOT / "src/app/demos/gestion-taller/models/demo-manual-data.ts"
+        target.write_text(
+            "// Generado por scripts/generate-demo-normativas.py --manual. Edita el JSON de origen.\nexport const MANUAL_DATA = "
+            + json.dumps(doc, ensure_ascii=False, indent=2) + " as const;\n",
+            encoding="utf-8",
+        )
+        print("Manual y previsualizaciones generados:", len(doc["paginas"]), "páginas")
+    else:
+        for doc in DATA:
+            make_document(doc)
+        MODEL.write_text('// Generado por scripts/generate-demo-normativas.py. Edita el JSON de origen.\nexport const REGULATION_DATA = '+json.dumps(DATA,ensure_ascii=False,indent=2)+' as const;\n',encoding='utf-8')
+        print('Documentos y previsualizaciones generados:', sum(len(d['paginas']) for d in DATA), 'páginas')
+
+if __name__ == "__main__":
+    main()

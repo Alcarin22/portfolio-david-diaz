@@ -1,15 +1,4 @@
-.text-page {width:min(100%,850px);background:#fff;color:#1e2328;border-radius:8px;overflow:hidden;box-shadow:0 14px 36px rgba(0,0,0,.24);line-height:1.65}
-.text-doc-header {padding:clamp(20px,4vw,36px);background:#003366;color:#fff}
-.text-doc-header h3 {margin:8px 0;font-size:clamp(1.35rem,3vw,2rem);font-weight:900;line-height:1.25}
-.text-doc-header p {margin:0;font-size:.82rem;color:#dce8f3}
-.text-doc-content {padding:clamp(20px,4vw,36px)}
-.text-doc-content h4 {margin:0 0 14px;font-size:1.4rem;font-weight:900;color:#003366}
-.text-doc-content p {margin:0 0 18px;font-size:.94rem}
-.text-doc-section {border-top:1px solid #dce2e7;padding-top:15px}
-.text-doc-section h5 {margin:0 0 7px;font-size:1rem;font-weight:800}
-.text-doc-content footer {margin-top:20px;padding-top:12px;border-top:1px solid #dce2e7;color:#526375;font-size:.82rem;text-align:right}
-@container(max-width:900px) {.visor-header{grid-template-columns:auto minmax(0,1fr)}.visor-actions{grid-column:1/-1}.visor-actions a{flex:1}}
-@container(max-width:630px) {.normativas-grid{grid-template-columns:1fr}.visor-card{padding:14px}.pager-top,.pager-bottom{flex-wrap:wrap;gap:8px}.pager-top .page-selector{flex:1 0 100%;order:-1}.btn-page-main{flex:1;white-space:normal}.pager-bottom span{flex:1 0 100%;order:-1}.image-viewer{padding:8px}.viewer-toolbar .btn-text{width:100%}}
-@container(max-width:350px) {.visor-header{grid-template-columns:1fr}.visor-actions{grid-column:auto}.btn-back{justify-self:start}}
+/* Responsive document selection layout. Reader styles live in the shared component. */
+@container(max-width:630px) {.normativas-grid{grid-template-columns:1fr}}
 @media(max-width:640px) {.normativas-page{padding:8px}}
-@media(prefers-reduced-motion:reduce) {.btn-primary,.btn-secondary,.btn-page-main,.page-dot{transition:none;transform:none!important}}
+@media(prefers-reduced-motion:reduce) {.btn-primary{transition:none;transform:none!important}}
