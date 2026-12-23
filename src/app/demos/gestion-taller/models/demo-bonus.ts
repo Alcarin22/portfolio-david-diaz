@@ -7,6 +7,9 @@ import { DemoShift, localDay, startOfWeek } from '../services/demo-workshop.serv
 export const DEMO_BONUS_PERCENT = 50;
 export const DEMO_BASE_WEEK_MINUTES = 7 * 60;
 export const DEMO_OVERTIME_PER_HOUR = 1000;
+export interface BonusEconomy { percent:number; baseMinutes:number; overtime:number; securityHourlyRate?:number|null }
+export type BonusEconomyResolver=(profileId:DemoProfileId,weekStart:number)=>BonusEconomy;
+const defaultEconomy:BonusEconomyResolver=()=>({percent:DEMO_BONUS_PERCENT,baseMinutes:DEMO_BASE_WEEK_MINUTES,overtime:DEMO_OVERTIME_PER_HOUR});
 const DAY_MS = 86400000;
 const MINUTE_MS = 60000;
 
@@ -92,7 +95,7 @@ export function maxBonusWeekOffset(shifts: readonly DemoShift[], invoices: reado
 
 /** Aggregate each invoice once. D3's historical shift totals represent separate transactions. */
 export function summarizeBonusWeek(
-  shifts: readonly DemoShift[], invoices: readonly DemoInvoice[], profileId: DemoProfileId, now: number, offset = 0,
+  shifts: readonly DemoShift[], invoices: readonly DemoInvoice[], profileId: DemoProfileId, now: number, offset = 0, economy:BonusEconomyResolver=defaultEconomy,
 ): BonusSummary {
   const week = bonusWeek(now, offset);
   const within = (time: number) => time >= week.start && time < week.end && time <= now;
@@ -115,8 +118,9 @@ export function summarizeBonusWeek(
   const minutes = Math.floor(duration / MINUTE_MS);
   const servicios = historical.reduce((sum,s) => sum + s.services,0) + issued.filter(i => i.tipo !== 'Items').length;
   const facturacion = historical.reduce((sum,s) => sum + s.revenue,0) + issued.reduce((sum,i) => sum + i.total,0);
-  const primaBase = Math.round(facturacion * DEMO_BONUS_PERCENT / 100);
-  const extraHoras = Math.round(Math.max(0,minutes - DEMO_BASE_WEEK_MINUTES) / 60 * DEMO_OVERTIME_PER_HOUR);
+  const rates=economy(profileId,week.start);
+  const primaBase = Math.round(rates.securityHourlyRate!=null?minutes/60*rates.securityHourlyRate:facturacion*rates.percent/100);
+  const extraHoras = Math.round(Math.max(0,minutes-rates.baseMinutes)/60*rates.overtime);
   return {
     ...week, minutes, horas: bonusHours(minutes), diasTrabajados: days.size, servicios, facturacion,
     primaBase, extraHoras, prima: primaBase + extraHoras,
@@ -129,11 +133,11 @@ export function summarizeBonusWeek(
 }
 
 export function calculateBonusData(
-  shifts: readonly DemoShift[], invoices: readonly DemoInvoice[], profile: DemoProfile, now: number, offset: number,
+  shifts: readonly DemoShift[], invoices: readonly DemoInvoice[], profile: DemoProfile, now: number, offset: number, economy:BonusEconomyResolver=defaultEconomy,
 ): BonusData {
-  const selected = summarizeBonusWeek(shifts, invoices, profile.id, now, offset);
+  const selected = summarizeBonusWeek(shifts, invoices, profile.id, now, offset, economy);
   const history = Array.from({ length: 6 }, (_, index) =>
-    summarizeBonusWeek(shifts, invoices, profile.id, now, offset + index)).filter(w => w.hasActivity);
+    summarizeBonusWeek(shifts, invoices, profile.id, now, offset + index, economy)).filter(w => w.hasActivity);
 
   // Compare to completed earlier weeks, both records use maximum individual weekly billing.
   const totals = new Map<string,{ profileId: DemoProfileId; total: number }>();
@@ -153,7 +157,7 @@ export function calculateBonusData(
     primaEstimada: selected.prima, primaBase: selected.primaBase, extraHoras: selected.extraHoras,
     facturacionSemanal: selected.facturacion, horasTrabajadas: selected.horas,
     serviciosRealizados: selected.servicios, diasTrabajados: selected.diasTrabajados,
-    porcentajeAplicado: DEMO_BONUS_PERCENT,
+    porcentajeAplicado: economy(profile.id,selected.start).percent,
     recordPersonalFacturacion: Math.max(0, ...records.filter(r => r.profileId === profile.id).map(r => r.total)),
     recordGlobalFacturacion: Math.max(0, ...records.map(r => r.total)),
     facturasSemana: selected.facturasSemana, historico: history, historicoAgregado: historicAmount,

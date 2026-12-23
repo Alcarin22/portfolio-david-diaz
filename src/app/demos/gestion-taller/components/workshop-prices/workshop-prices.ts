@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
-import { PRICE_SECTIONS, formatDemoPrice } from '../../models/demo-prices';
+import { Component, inject } from '@angular/core';
+import { DemoAdminState } from '../../services/demo-admin-state.service';
+import { priceSections, formatDemoPrice } from '../../models/demo-prices';
 
 @Component({
   selector: 'app-workshop-prices',
@@ -7,6 +8,7 @@ import { PRICE_SECTIONS, formatDemoPrice } from '../../models/demo-prices';
   styleUrl: './workshop-prices.css',
 })
 export class WorkshopPrices {
-  readonly sections = PRICE_SECTIONS;
+  private readonly admin=inject(DemoAdminState);
+  get sections(){return priceSections(this.admin.items());}
   readonly formatPrice = formatDemoPrice;
 }

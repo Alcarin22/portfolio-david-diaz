@@ -1,6 +1,6 @@
 import {
   AGREEMENT_RATE, APPRAISAL_PRICES, FULL_TUNING_PRICES, ITEM_PRICES, LSPD_KIT_PRICE,
-  PERFORMANCE_PIECE_RATE, REPAIR_PRICES, TOW_PRICE, cosmeticPrice,
+  PERFORMANCE_PIECE_RATE, REPAIR_PRICES, TOW_PRICE, cosmeticPrice, ItemPrice, isRepairKit,
 } from './demo-invoice';
 
 export interface PriceRow {
@@ -22,7 +22,7 @@ export function formatDemoPrice(row: PriceRow): string {
 }
 
 /** Read-only projection of the invoice model; actual demo prices are defined exactly once. */
-export const PRICE_SECTIONS: readonly PriceSection[] = [
+export function priceSections(items:readonly ItemPrice[]=ITEM_PRICES):readonly PriceSection[] {return [
   {
     id: 'full-tuning', title: 'Full Tuning',
     rows: FULL_TUNING_PRICES.map(p => money(p.categoria, p.precio)),
@@ -43,7 +43,7 @@ export const PRICE_SECTIONS: readonly PriceSection[] = [
   },
   {
     id: 'items', title: 'Items',
-    rows: [...ITEM_PRICES.map(p => money(p.nombre,p.precio)), money(ITEM_PRICES[0].nombre + ' · LSPD', LSPD_KIT_PRICE)],
+    rows: [...items.map(p => money(p.nombre,p.precio)), ...items.filter(p=>isRepairKit(p.nombre)).map(p=>money(p.nombre+' · LSPD',LSPD_KIT_PRICE))],
     description: 'La tarifa LSPD se aplica únicamente al kit de reparación.',
   },
   {
@@ -61,4 +61,5 @@ export const PRICE_SECTIONS: readonly PriceSection[] = [
     rows: APPRAISAL_PRICES.map(p => money(p.estado,p.precio)),
     description: 'Tarifas orientativas de la demostración.',
   },
-];
+];}
+export const PRICE_SECTIONS=priceSections();

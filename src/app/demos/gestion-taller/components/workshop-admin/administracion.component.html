@@ -1,0 +1,781 @@
+<section class="administracion-page">
+  <div class="admin-view">
+
+    <header class="admin-header">
+      <h1>Administración</h1>
+      <p>Gestión interna del taller: empleados, primas, rangos, vehículos, ítems y rendimiento.</p>
+      <p class="demo-admin-note">Datos ficticios. Los roles de Discord solo se simulan; los tres perfiles de acceso a la demo son independientes.</p>
+    </header>
+
+    <div *ngIf="!puedeAcceder()" class="error-card">
+      No tienes permisos para acceder a esta sección.
+    </div>
+
+    <ng-container *ngIf="puedeAcceder()">
+
+      <div class="admin-stats-grid">
+        <article class="card admin-stat-card main-stat">
+          <span>Empleados</span>
+          <strong>{{ totalEmpleados }}</strong>
+        </article>
+
+        <article class="card admin-stat-card">
+          <span>Activos</span>
+          <strong>{{ empleadosActivos }}</strong>
+        </article>
+
+        <article class="card admin-stat-card">
+          <span>Vehículos activos</span>
+          <strong>{{ vehiculosActivos }}</strong>
+        </article>
+
+        <article class="card admin-stat-card">
+          <span>Nivel máximo</span>
+          <strong>{{ rangoMaximo }}</strong>
+        </article>
+      </div>
+
+      <article class="card admin-tabs-card">
+        <button
+          type="button"
+          class="admin-tab"
+          [class.active]="activeTab === 'empleados'" [attr.aria-pressed]="activeTab === 'empleados'"
+          (click)="setTab('empleados')"
+        >
+          Empleados
+        </button>
+
+        <button
+          type="button"
+          class="admin-tab"
+          [class.active]="activeTab === 'primas'" [attr.aria-pressed]="activeTab === 'primas'"
+          (click)="setTab('primas')"
+        >
+          Primas
+        </button>
+
+        <button
+          type="button"
+          class="admin-tab"
+          [class.active]="activeTab === 'rangos'" [attr.aria-pressed]="activeTab === 'rangos'"
+          (click)="setTab('rangos')"
+        >
+          Rangos
+        </button>
+
+        <button
+          type="button"
+          class="admin-tab"
+          [class.active]="activeTab === 'vehiculos'" [attr.aria-pressed]="activeTab === 'vehiculos'"
+          (click)="setTab('vehiculos')"
+        >
+          Vehículos
+        </button>
+
+        <button type="button" class="admin-tab" [class.active]="activeTab === 'items'" [attr.aria-pressed]="activeTab === 'items'" (click)="setTab('items')">
+          Ítems
+        </button>
+
+        <button type="button" class="admin-tab" [class.active]="activeTab === 'rendimiento'" [attr.aria-pressed]="activeTab === 'rendimiento'" (click)="setTab('rendimiento')">
+          Rendimiento
+        </button>
+      </article>
+
+      <div *ngIf="loading" class="card loading-card">
+        <p>Cargando administración...</p>
+      </div>
+
+      <div *ngIf="error && !loading" class="error-card">
+        {{ error }}
+      </div>
+
+      <article class="card admin-table-card" *ngIf="!loading && activeTab === 'empleados'">
+        <div class="card-header">
+          <div>
+            <h3>Gestión de empleados</h3>
+            <p>Cambia rangos, asciende, degrada o desactiva empleados.</p>
+          </div>
+
+          <div class="table-actions">
+            <label class="inactive-toggle">
+              <input
+                type="checkbox"
+                [(ngModel)]="mostrarInactivos"
+              />
+              Mostrar inactivos
+            </label>
+
+            <button type="button" class="btn btn-secondary" (click)="cargarDatos()">
+              Recargar
+            </button>
+          </div>
+        </div>
+
+        <div class="admin-table-wrapper">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Empleado</th>
+                <th>ID Discord simulado</th>
+                <th>Rango</th>
+                <th>Nivel</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <ng-container *ngFor="let empleado of empleadosFiltrados">
+                <tr
+                  class="admin-main-row"
+                  [class.is-open]="isEmpleadoAbierto(empleado)"
+                  [class.is-inactive]="!empleado.activo"
+                  [ngClass]="claseAscenso(empleado)"
+                  (click)="toggleEmpleado(empleado)"
+                >
+                  <td>#{{ empleado.id }}</td>
+
+                  <td>
+                    <button type="button" class="employee-expander" [attr.aria-expanded]="isEmpleadoAbierto(empleado)" (click)="$event.stopPropagation();toggleEmpleado(empleado)">{{ empleado.nombre }}</button>
+                    <div
+                      *ngIf="empleado.estadoAscenso !== 'NINGUNO'"
+                      class="promotion-message"
+                      [class.promotion-message-due]="empleado.estadoAscenso === 'ASCENSO_PENDIENTE'"
+                      [title]="empleado.detalleAscenso || ''"
+                    >
+                      {{ textoAscenso(empleado) }}
+                      <span *ngIf="empleado.fechaAscenso"> · {{ formatearFecha(empleado.fechaAscenso) | date:'dd/MM/yyyy' }}</span>
+                    </div>
+                  </td>
+
+                  <td>{{ empleado.discordId }}</td>
+
+                  <td>
+                    <span class="admin-badge">{{ empleado.rangoNombre }}</span>
+                  </td>
+
+                  <td>{{ empleado.rangoNivel }}</td>
+
+                  <td>
+                    <span
+                      class="admin-status"
+                      [class.status-ok]="empleado.activo"
+                      [class.status-inactive]="!empleado.activo"
+                    >
+                      {{ empleado.activo ? 'Activo' : 'Inactivo' }}
+                    </span>
+                  </td>
+
+                  <td>
+                    <div class="table-actions" (click)="$event.stopPropagation()">
+                      <button
+                        type="button"
+                        class="btn btn-danger"
+                        *ngIf="empleado.activo"
+                        (click)="toggleActivo(empleado)"
+                        [disabled]="empleado.profileId==='admin' || sincronizandoRangos.has(empleado.id)"
+                      >
+                        Despedir
+                      </button>
+
+                      <button
+                        type="button"
+                        class="btn btn-primary"
+                        *ngIf="!empleado.activo"
+                        (click)="toggleActivo(empleado)"
+                        [disabled]="empleado.profileId==='admin' || sincronizandoRangos.has(empleado.id)"
+                      >
+                        Reactivar
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr class="admin-detail-row" [class.is-open]="isEmpleadoAbierto(empleado)">
+                  <td colspan="7" class="admin-detail-cell">
+                    <div class="admin-detail-box">
+                      <div class="admin-detail-grid">
+                        @if(adminService.actividadSemanal(empleado); as activity){
+                          <div class="admin-detail-item"><span>Actividad semanal · {{ activity.periodo }}</span><strong>{{ activity.facturas }} facturas · {{ activity.importe | currency:'USD':'symbol':'1.0-0' }}</strong>
+                          @if(activity.detalle.length){
+                            <details><summary>Ver facturas</summary><ul class="weekly-invoice-list">
+                              @for(invoice of activity.detalle;track invoice.id){
+                                <li>#{{ invoice.id }} · {{ invoice.tipo }} · {{ invoice.createdAt | date:'dd/MM' }} · {{ invoice.total | currency:'USD':'symbol':'1.0-0' }}</li>
+                              }
+                            </ul></details>
+                          }
+                          </div>
+                        }
+                        <div class="admin-detail-item">
+                          <span>Empleado</span>
+                          <strong>{{ empleado.nombre }}</strong>
+                        </div>
+
+                        <div class="admin-detail-item">
+                          <span>ID Discord simulado</span>
+                          <strong>{{ empleado.discordId }}</strong>
+                        </div>
+
+                        <div class="admin-detail-item">
+                          <span>Estado</span>
+                          <strong>{{ empleado.activo ? 'Activo' : 'Inactivo' }}</strong>
+                        </div>
+
+                        <div class="admin-detail-item">
+                          <span>Rango actual</span>
+                          <strong>{{ empleado.rangoNombre }}</strong>
+                        </div>
+
+                        <div class="admin-detail-item">
+                          <span>Nivel actual</span>
+                          <strong>{{ empleado.rangoNivel }}</strong>
+                        </div>
+
+                        <div class="admin-detail-item">
+                          <span>Cambiar rango</span>
+
+                          <select
+                            [disabled]="empleado.profileId==='admin' || !empleado.activo || sincronizandoRangos.has(empleado.id)"
+                            (change)="cambiarRango(empleado, $event)"
+                            (click)="$event.stopPropagation()"
+                          >
+                            <option *ngFor="let rango of rangos" [value]="rango.id" [selected]="rango.id === empleado.rangoId">
+                              {{ rango.nombre }} · Nivel {{ rango.nivel }}
+                            </option>
+                          </select>
+                          <span *ngIf="sincronizandoRangos.has(empleado.id)" role="status">Guardando simulación de rol…</span>
+                        </div>
+
+                        <div class="admin-detail-item">
+                          <span>Fecha de contratación</span>
+                          <input
+                            type="date"
+                            [(ngModel)]="empleado.fechaContratacion"
+                            (click)="$event.stopPropagation()"
+                          />
+                        </div>
+
+                        <div class="admin-detail-item">
+                          <span>Fecha del último ascenso</span>
+                          <input
+                            type="date"
+                            [(ngModel)]="empleado.fechaUltimoAscenso"
+                            (click)="$event.stopPropagation()"
+                          />
+                        </div>
+
+                        <div class="admin-detail-item admin-detail-actions">
+                          <span>Seguimiento de ascensos</span>
+                          <button
+                            type="button"
+                            class="btn btn-primary"
+                            (click)="$event.stopPropagation(); guardarFechasEmpleado(empleado)"
+                          >
+                            Guardar fechas
+                          </button>
+                        </div>
+
+                        <div class="admin-detail-item">
+                          <span>Puede tasar</span>
+                          <label class="security-permission-toggle" (click)="$event.stopPropagation()">
+                            <input type="checkbox"
+                              [ngModel]="empleado.puedeTasar"
+                              (ngModelChange)="togglePermisoTasar(empleado, $event)" />
+                            <strong>{{ empleado.puedeTasar ? 'Sí' : 'No' }}</strong>
+                          </label>
+                        </div>
+
+                        <div class="admin-detail-item">
+                          <span>Puede trabajar como Seguridad</span>
+
+                          <label class="security-permission-toggle" (click)="$event.stopPropagation()">
+                            <input
+                              type="checkbox"
+                              [ngModel]="esRangoSeguridadEmpleado(empleado) || empleado.puedeTrabajarComoSeguridad"
+                              [disabled]="esRangoSeguridadEmpleado(empleado)"
+                              (ngModelChange)="togglePermisoSeguridad(empleado, $event)"
+                            />
+                            <strong>
+                              {{ esRangoSeguridadEmpleado(empleado) ? 'Automático por rango' : (empleado.puedeTrabajarComoSeguridad ? 'Sí' : 'No') }}
+                            </strong>
+                          </label>
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              </ng-container>
+
+              <tr *ngIf="empleadosFiltrados.length === 0">
+                <td colspan="7" class="empty-row">
+                  No hay empleados para el filtro seleccionado.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <ng-container *ngIf="!loading && activeTab === 'primas'">
+        <div class="admin-primas-stats-grid">
+          <article class="card admin-stat-card main-stat">
+            <span>Pendiente de pagar</span>
+            <strong>{{ totalAPagar | currency:'USD':'symbol':'1.0-0' }}</strong>
+          </article>
+
+          <article class="card admin-stat-card">
+            <span>Pagado</span>
+            <strong>{{ totalPagado | currency:'USD':'symbol':'1.0-0' }}</strong>
+          </article>
+
+          <article class="card admin-stat-card">
+            <span>Primas pagadas</span>
+            <strong>{{ primasPagadas }}</strong>
+          </article>
+
+          <article class="card admin-stat-card">
+            <span>Primas pendientes</span>
+            <strong>{{ primasPendientes }}</strong>
+          </article>
+        </div>
+
+        <article class="card admin-primas-filters">
+          <div>
+            <h3>{{ semanaTexto }}</h3>
+            <p>Solo se muestran primas de empleados activos.</p>
+          </div>
+
+          <div class="primas-filter-actions">
+            <button type="button" class="btn btn-secondary" [disabled]="semanaSeleccionada>=maxOffset" (click)="setSemanaAnteriorPrimas()">
+              Semana anterior
+            </button>
+
+            <button type="button" class="btn btn-primary" (click)="setSemanaActualPrimas()">
+              Semana actual
+            </button>
+
+            <button type="button" class="btn btn-secondary" [disabled]="semanaSeleccionada===0" (click)="setSemanaSiguientePrimas()">
+              Semana siguiente
+            </button>
+
+            <button type="button" class="btn btn-secondary" (click)="cargarPrimas()">
+              Recargar
+            </button>
+          </div>
+        </article>
+
+        <div *ngIf="loadingPrimas" class="card loading-card">
+          <p>Cargando primas...</p>
+        </div>
+
+        <div *ngIf="errorPrimas && !loadingPrimas" class="error-card">
+          {{ errorPrimas }}
+        </div>
+
+        <article class="card admin-table-card" *ngIf="!loadingPrimas">
+          <div class="card-header">
+            <div>
+              <h3>Primas del taller</h3>
+              <p>Control de primas y estado de pago simulado por empleado activo. Las cifras se recalculan a partir de la actividad local.</p>
+            </div>
+          </div>
+
+          <div class="admin-table-wrapper">
+            <table class="admin-table primas-table">
+              <thead>
+                <tr>
+                  <th>Empleado</th>
+                  <th>Rango</th>
+                  <th>Semana</th>
+                  <th>Fechas</th>
+                  <th>Facturado</th>
+                  <th>Horas</th>
+                  <th>Servicios</th>
+                  <th>Base</th>
+                  <th>Extra</th>
+                  <th>Total</th>
+                  <th>Estado</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <tr
+                  *ngFor="let prima of primas"
+                  [class.is-paid]="prima.pagada"
+                >
+                  <td>
+                    <strong>{{ prima.nombreEmpleado }}</strong>
+                  </td>
+
+                  <td>{{ prima.rango }}</td>
+
+                  <td>{{ prima.semana }}</td>
+
+                  <td>
+                    {{ formatearFecha(prima.fechaInicio) | date:'dd/MM/yyyy' }}
+                    -
+                    {{ formatearFecha(prima.fechaFin) | date:'dd/MM/yyyy' }}
+                  </td>
+
+                  <td class="admin-money">
+                    {{ prima.facturado | currency:'USD':'symbol':'1.0-0' }}
+                  </td>
+
+                  <td>{{ formatearHoras(prima.horas) }}</td>
+
+                  <td>{{ prima.servicios }}</td>
+
+                  <td>{{ prima.primaBase | currency:'USD':'symbol':'1.0-0' }}</td>
+
+                  <td>{{ prima.extraHoras | currency:'USD':'symbol':'1.0-0' }}</td>
+
+                  <td class="admin-money">
+                    {{ prima.total | currency:'USD':'symbol':'1.0-0' }}
+                  </td>
+
+                  <td>
+                    <span
+                      class="admin-status"
+                      [class.status-ok]="prima.pagada"
+                      [class.status-pending]="!prima.pagada"
+                    >
+                      {{ prima.pagada ? 'Pagada' : 'Pendiente' }}
+                    </span>
+                  </td>
+
+                  <td>
+                    <button
+                      type="button"
+                      class="btn"
+                      [class.btn-primary]="!prima.pagada"
+                      [class.btn-danger]="prima.pagada"
+                      (click)="togglePagada(prima)"
+                    >
+                      {{ prima.pagada ? 'Desmarcar' : 'Pagar' }}
+                    </button>
+                  </td>
+                </tr>
+
+                <tr *ngIf="primas.length === 0">
+                  <td colspan="12" class="empty-row">
+                    No hay primas registradas para empleados activos.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </ng-container>
+
+      <app-demo-items-admin *ngIf="!loading && activeTab === 'items'"></app-demo-items-admin>
+
+      <app-demo-rendimiento *ngIf="!loading && activeTab === 'rendimiento'"></app-demo-rendimiento>
+      <app-demo-rangos *ngIf="!loading && activeTab === 'rangos'"></app-demo-rangos>
+
+      <ng-container *ngIf="!loading && activeTab === 'vehiculos'">
+        <div class="admin-primas-stats-grid">
+          <article class="card admin-stat-card main-stat">
+            <span>Vehículos</span>
+            <strong>{{ totalVehiculos }}</strong>
+          </article>
+
+          <article class="card admin-stat-card">
+            <span>Activos</span>
+            <strong>{{ vehiculosActivos }}</strong>
+          </article>
+
+          <article class="card admin-stat-card">
+            <span>Inactivos</span>
+            <strong>{{ vehiculosInactivos }}</strong>
+          </article>
+
+          <article class="card admin-stat-card">
+            <span>Mostrando</span>
+            <strong>{{ vehiculosFiltrados.length }}</strong>
+          </article>
+        </div>
+
+        <article class="card vehiculo-form-card" *ngIf="mostrarFormularioNuevoVehiculo">
+          <div class="card-header">
+            <div>
+              <h3>Añadir vehículo</h3>
+              <p>Introduce marca, modelo, categoría, precio e imagen del vehículo.</p>
+            </div>
+
+            <button
+              type="button"
+              class="btn btn-secondary"
+              (click)="cancelarEdicionVehiculo()"
+            >
+              Cancelar
+            </button>
+          </div>
+
+          <div class="vehiculo-form-grid">
+            <div class="form-group">
+              <label for="admin-vehicle-marca-1">Marca</label>
+              <input id="admin-vehicle-marca-1" type="text" [(ngModel)]="vehiculoForm.marca" />
+            </div>
+
+            <div class="form-group">
+              <label for="admin-vehicle-modelo-1">Modelo</label>
+              <input id="admin-vehicle-modelo-1" type="text" [(ngModel)]="vehiculoForm.modelo" />
+            </div>
+
+            <div class="form-group">
+              <label for="admin-vehicle-categoria-1">Categoría</label>
+              <select id="admin-vehicle-categoria-1" [(ngModel)]="vehiculoForm.categoria">
+                <option value="">Selecciona categoría</option>
+                <option *ngFor="let categoria of categoriasVehiculos" [value]="categoria">
+                  {{ categoria }}
+                </option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="admin-vehicle-precio-1">Precio</label>
+              <input id="admin-vehicle-precio-1" type="number" min="0" [(ngModel)]="vehiculoForm.precio" />
+            </div>
+
+            <div class="form-group form-group-wide">
+              <label for="admin-vehicle-imagenUrl-1">URL imagen</label>
+              <input id="admin-vehicle-imagenUrl-1" type="text" [(ngModel)]="vehiculoForm.imagenUrl" />
+            </div>
+
+            <label class="inactive-toggle vehiculo-active-toggle">
+              <input type="checkbox" [(ngModel)]="vehiculoForm.activo" />
+              Activo
+            </label>
+          </div>
+
+          <div class="vehiculo-form-actions">
+            <button type="button" class="btn btn-primary" (click)="guardarVehiculo()">
+              Añadir vehículo
+            </button>
+          </div>
+        </article>
+
+        <article class="card admin-table-card">
+          <div class="card-header">
+            <div>
+              <h3>Catálogo de vehículos</h3>
+              <p>Gestiona vehículos activos e inactivos del servidor.</p>
+            </div>
+
+            <div class="table-actions">
+              <button
+                type="button"
+                class="btn btn-primary"
+                (click)="mostrarNuevoVehiculo()"
+              >
+                Añadir vehículo
+              </button>
+
+              <label class="inactive-toggle">
+                <input
+                  type="checkbox"
+                  [(ngModel)]="mostrarVehiculosInactivos"
+                />
+                Mostrar inactivos
+              </label>
+
+              <button
+                type="button"
+                class="btn btn-secondary"
+                (click)="cargarVehiculos()"
+              >
+                Recargar
+              </button>
+            </div>
+          </div>
+
+          <div *ngIf="loadingVehiculos" class="loading-card">
+            <p>Cargando vehículos...</p>
+          </div>
+
+          <div *ngIf="errorVehiculos && !loadingVehiculos" class="error-card">
+            {{ errorVehiculos }}
+          </div>
+
+          <div class="admin-table-wrapper" *ngIf="!loadingVehiculos && !errorVehiculos">
+            <table class="admin-table vehiculos-table">
+              <thead>
+                <tr>
+                  <th>Imagen</th>
+                  <th>Marca</th>
+                  <th>Modelo</th>
+                  <th>Categoría</th>
+                  <th>Precio</th>
+                  <th>Estado</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <ng-container *ngFor="let vehiculo of vehiculosFiltrados">
+                  <tr [class.is-inactive]="!vehiculo.activo">
+                    <td>
+                      <div class="vehiculo-thumb">
+                        <img
+                          *ngIf="vehiculo.imagenUrl && !failedImages.has(vehiculo.id)"
+                          [src]="vehiculo.imagenUrl"
+                          [alt]="vehiculo.marca + ' ' + vehiculo.modelo"
+                          (error)="failedImages.add(vehiculo.id)"
+                        />
+
+                        <span *ngIf="!vehiculo.imagenUrl || failedImages.has(vehiculo.id)">🚗</span>
+                      </div>
+                    </td>
+
+                    <td><strong>{{ vehiculo.marca }}</strong></td>
+
+                    <td>{{ vehiculo.modelo }}</td>
+
+                    <td>
+                      <span class="admin-badge">
+                        {{ vehiculo.categoria }}
+                      </span>
+                    </td>
+
+                    <td class="admin-money">
+                      {{ vehiculo.precio | currency:'USD':'symbol':'1.0-0' }}
+                    </td>
+
+                    <td>
+                      <span
+                        class="admin-status"
+                        [class.status-ok]="vehiculo.activo"
+                        [class.status-inactive]="!vehiculo.activo"
+                      >
+                        {{ vehiculo.activo ? 'Activo' : 'Inactivo' }}
+                      </span>
+                    </td>
+
+                    <td>
+                      <div class="table-actions">
+                        <button
+                          type="button"
+                          class="btn btn-secondary"
+                          (click)="editarVehiculo(vehiculo)"
+                        >
+                          Editar
+                        </button>
+
+                        <button
+                          type="button"
+                          class="btn btn-danger"
+                          *ngIf="vehiculo.activo"
+                          (click)="toggleActivoVehiculo(vehiculo)"
+                        >
+                          Desactivar
+                        </button>
+
+                        <button
+                          type="button"
+                          class="btn btn-primary"
+                          *ngIf="!vehiculo.activo"
+                          (click)="toggleActivoVehiculo(vehiculo)"
+                        >
+                          Reactivar
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+
+                  <tr
+                    class="vehiculo-detail-row"
+                    *ngIf="editandoVehiculoId === vehiculo.id"
+                  >
+                    <td colspan="7">
+                      <div class="vehiculo-inline-editor">
+                        <div class="vehiculo-inline-header">
+                          <div>
+                            <h3>Editar {{ vehiculo.marca }} {{ vehiculo.modelo }}</h3>
+                            <p>Modifica los datos del vehículo seleccionado.</p>
+                          </div>
+
+                          <button
+                            type="button"
+                            class="btn btn-secondary"
+                            (click)="cancelarEdicionVehiculo()"
+                          >
+                            Cerrar
+                          </button>
+                        </div>
+
+                        <div class="vehiculo-form-grid">
+                          <div class="form-group">
+                            <label for="admin-vehicle-marca-2">Marca</label>
+              <input id="admin-vehicle-marca-2" type="text" [(ngModel)]="vehiculoForm.marca" />
+                          </div>
+
+                          <div class="form-group">
+                            <label for="admin-vehicle-modelo-2">Modelo</label>
+              <input id="admin-vehicle-modelo-2" type="text" [(ngModel)]="vehiculoForm.modelo" />
+                          </div>
+
+                          <div class="form-group">
+                            <label for="admin-vehicle-categoria-2">Categoría</label>
+              <select id="admin-vehicle-categoria-2" [(ngModel)]="vehiculoForm.categoria">
+                              <option value="">Selecciona categoría</option>
+                              <option *ngFor="let categoria of categoriasVehiculos" [value]="categoria">
+                                {{ categoria }}
+                              </option>
+                            </select>
+                          </div>
+
+                          <div class="form-group">
+                            <label for="admin-vehicle-precio-2">Precio</label>
+              <input id="admin-vehicle-precio-2" type="number" min="0" [(ngModel)]="vehiculoForm.precio" />
+                          </div>
+
+                          <div class="form-group form-group-wide">
+                            <label for="admin-vehicle-imagenUrl-2">URL imagen</label>
+              <input id="admin-vehicle-imagenUrl-2" type="text" [(ngModel)]="vehiculoForm.imagenUrl" />
+                          </div>
+
+                          <label class="inactive-toggle vehiculo-active-toggle">
+                            <input type="checkbox" [(ngModel)]="vehiculoForm.activo" />
+                            Activo
+                          </label>
+                        </div>
+
+                        <div class="vehiculo-inline-actions">
+                          <button
+                            type="button"
+                            class="btn btn-primary"
+                            (click)="guardarVehiculo()"
+                          >
+                            Guardar cambios
+                          </button>
+
+                          <button
+                            type="button"
+                            class="btn btn-secondary"
+                            (click)="cancelarEdicionVehiculo()"
+                          >
+                            Cancelar
+                          </button>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                </ng-container>
+
+                <tr *ngIf="vehiculosFiltrados.length === 0">
+                  <td colspan="7" class="empty-row">
+                    No hay vehículos para el filtro seleccionado.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </ng-container>
+
+    </ng-container>
+
+  </div>
+</section>

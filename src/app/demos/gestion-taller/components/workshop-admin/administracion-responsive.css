@@ -1,0 +1,125 @@
+@media (max-width: 1200px) {
+  .admin-stats-grid,
+  .admin-primas-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-primas-filters {
+    grid-template-columns: 1fr;
+  }
+
+  .vehiculo-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .form-group-wide {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 860px) {
+  .administracion-page {
+    padding: 18px;
+  }
+
+  .admin-stats-grid,
+  .admin-primas-stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .card-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .vehiculo-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-group-wide {
+    grid-column: span 1;
+  }
+
+  .vehiculo-form-actions {
+    justify-content: stretch;
+  }
+
+  .vehiculo-form-actions .btn {
+    width: 100%;
+  }
+
+  .vehiculo-inline-header {
+    flex-direction: column;
+  }
+
+  .vehiculo-inline-actions {
+    flex-direction: column;
+  }
+
+  .vehiculo-inline-actions .btn {
+    width: 100%;
+  }
+}
+
+.security-permission-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  width: fit-content;
+}
+
+.security-permission-toggle input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--brand-primary);
+}
+
+/* Indicadores de criterios de ascenso en Administración > Empleados */
+.admin-table tbody tr.admin-main-row.promotion-ready > td {
+  border-top: 2px solid #d6a800;
+  border-bottom: 2px solid #d6a800;
+}
+.admin-table tbody tr.admin-main-row.promotion-ready > td:first-child { border-left: 3px solid #d6a800; }
+.admin-table tbody tr.admin-main-row.promotion-ready > td:last-child { border-right: 3px solid #d6a800; }
+
+.admin-table tbody tr.admin-main-row.promotion-due > td {
+  border-top: 2px solid #159447;
+  border-bottom: 2px solid #159447;
+}
+.admin-table tbody tr.admin-main-row.promotion-due > td:first-child { border-left: 3px solid #159447; }
+.admin-table tbody tr.admin-main-row.promotion-due > td:last-child { border-right: 3px solid #159447; }
+
+.promotion-message {
+  margin-top: 5px;
+  font-size: .76rem;
+  line-height: 1.25;
+  font-weight: 700;
+  color: #a67c00;
+}
+.promotion-message-due { color: #159447; }
+
+.admin-detail-item input[type="date"] {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+.admin-detail-actions { justify-content: flex-end; }
+
+:host {min-width:0}
+.admin-view,.admin-table-card,.card {min-width:0}
+.demo-admin-note {margin-top:8px!important;font-size:.85rem}
+.employee-expander {font:inherit;font-weight:800;color:var(--text-primary);background:none;border:none;padding:0;cursor:pointer;text-align:left;text-decoration:underline;text-underline-offset:3px}
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {outline:2px solid var(--text-secondary);outline-offset:3px}
+button:disabled {opacity:.55;cursor:not-allowed}
+@media(max-width:640px){.administracion-page{padding:8px}.admin-stats-grid,.admin-primas-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.admin-stat-card strong{font-size:1.15rem;overflow-wrap:anywhere}.admin-tab{flex:1;padding:10px 12px}.card{padding:12px}}
+
+.weekly-invoice-list {margin:8px 0 0;padding-left:17px;font-size:.82rem;color:var(--text-secondary)}

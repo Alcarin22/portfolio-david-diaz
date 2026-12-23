@@ -1,0 +1,65 @@
+import { TestBed } from '@angular/core/testing';
+import { DemoAuthService, DEMO_SESSION_KEY } from './demo-auth.service';
+import { DemoAdminState, DEMO_ADMIN_KEY } from './demo-admin-state.service';
+import { DemoInvoiceService, DEMO_INVOICES_KEY } from './demo-invoice.service';
+import { DEMO_WORKSHOP_KEY, DEMO_SHIFT_EXAMPLES_KEY, DEMO_THEME_KEY } from './demo-workshop.service';
+import { emptyRank, nextWeekKey, DEFAULT_PERFORMANCE, performanceConsistency, performanceScore } from '../models/demo-admin';
+import { bonusWeek } from '../models/demo-bonus';
+describe('Administración de demostración',()=>{
+  const keys=[DEMO_ADMIN_KEY,DEMO_SESSION_KEY,DEMO_INVOICES_KEY,DEMO_WORKSHOP_KEY,DEMO_SHIFT_EXAMPLES_KEY,DEMO_THEME_KEY];
+  beforeEach(()=>keys.forEach(k=>localStorage.removeItem(k)));
+  afterEach(()=>keys.forEach(k=>localStorage.removeItem(k)));
+  it('solo permite gestionar datos al perfil Administrador; restaura los cambios locales',()=>{
+    const auth=TestBed.inject(DemoAuthService),state=TestBed.inject(DemoAdminState);
+    auth.authorize('manager');
+    expect(state.saveItem(null,{nombre:'Demo',precio:100}).ok).toBe(false);
+    auth.authorize('admin');
+    expect(state.saveEmployee(1,{activo:false}).ok).toBe(false);
+    expect(state.saveEmployee(3,{rangoId:1,puedeTasar:false}).ok).toBe(true);
+    expect(state.saveItem(null,{nombre:'Demo',precio:100}).ok).toBe(true);
+    expect(state.saveItem(null,{nombre:'DÉMO',precio:100}).ok).toBe(false);
+    const restored=TestBed.runInInjectionContext(()=>new DemoAdminState());
+    expect(restored.data()).toEqual(state.data());
+    expect(restored.employee('employee')?.puedeTasar).toBe(false);
+  });
+  it('programa tarifas sin alterar la semana actual, valida promociones y conserva pagos',()=>{
+    TestBed.inject(DemoAuthService).authorize('admin');
+    const state=TestBed.inject(DemoAdminState),week=bonusWeek(Date.now());
+    const created=state.saveRank(null,{...emptyRank(),nombre:'Especialista',nivel:4,discordRoleId:'rol-demo-test'});
+    expect(created.ok).toBe(true);
+    if(!created.ok)return;
+    const id=created.value.id;
+    expect(created.value.datos.activo).toBe(false);
+    expect(state.saveTariff(id,101).ok).toBe(false);
+    expect(state.saveTariff(id,65).ok).toBe(true);
+    expect(state.data().tarifas.find(t=>t.rangoId===id)?.vigenteDesde).toBe(nextWeekKey());
+    expect(state.saveGlobal(9,1500).ok).toBe(true);
+    expect(state.economy('employee',week.start).baseMinutes).toBe(420);
+    expect(state.saveRule({origenId:3,destinoId:1,automatico:true,modoHoras:'ACUMULADAS',diasMinimos:7,semanasConsecutivas:2,minutosMinimos:420}).ok).toBe(false);
+    expect(state.setPaid(3,'2026-12-21',true).ok).toBe(true);
+    expect(state.paidAt(3,'2026-12-21')).not.toBeNull();
+    expect(state.setPaid(3,'2026-12-21',false).ok).toBe(true);
+    expect(state.paidAt(3,'2026-12-21')).toBeNull();
+  });
+  it('actualiza borradores por ID, preserva facturas emitidas y aplica permisos de tasación',()=>{
+    TestBed.inject(DemoAuthService).authorize('admin');
+    const state=TestBed.inject(DemoAdminState),invoices=TestBed.inject(DemoInvoiceService);
+    const historical=JSON.stringify(invoices.invoices());
+    expect(invoices.add('admin',{tipo:'Items',item:'Kit Reparación',cantidad:2}).ok).toBe(true);
+    expect(state.saveItem(1,{nombre:'Kit Reparación Nuevo',precio:950}).ok).toBe(true);
+    expect(invoices.draft('admin')[0].payload.item).toBe('Kit Reparación Nuevo');
+    expect(invoices.draft('admin')[0].total).toBe(1900);
+    expect(JSON.stringify(invoices.invoices())).toBe(historical);
+    expect(state.saveEmployee(3,{puedeTasar:false}).ok).toBe(true);
+    expect(invoices.add('employee',{tipo:'Tasación',matricula:'DEMO',modelo:'Prueba',estado:'SERIE'}).ok).toBe(false);
+  });
+  it('valida pesos y umbrales, y limita la constancia por semana',()=>{
+    TestBed.inject(DemoAuthService).authorize('admin');
+    const state=TestBed.inject(DemoAdminState);
+    expect(state.savePerformance({...DEFAULT_PERFORMANCE,pesoProductividad:99}).ok).toBe(false);
+    expect(state.savePerformance({...DEFAULT_PERFORMANCE,serviciosHora:3}).ok).toBe(true);
+    expect(performanceScore(state.performance(),12,15,44000,100)).not.toBeNull();
+    const start=new Date(2026,11,7).getTime(),end=new Date(2026,11,21).getTime();
+    expect(performanceConsistency([{startedAt:start,endedAt:start+40*3600000}],start,end,20)).toBeCloseTo(50);
+  });
+});

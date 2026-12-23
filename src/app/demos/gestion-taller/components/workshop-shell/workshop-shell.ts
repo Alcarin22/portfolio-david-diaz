@@ -15,6 +15,8 @@ import { DemoAgreementService } from '../../services/demo-agreement.service';
 import { WorkshopVehicles } from '../workshop-vehicles/workshop-vehicles';
 import { DemoVehicleService } from '../../services/demo-vehicle.service';
 import { WorkshopRegulations } from '../workshop-regulations/workshop-regulations';
+import { AdministracionComponent } from '../workshop-admin/administracion.component';
+import { DemoAdminState } from '../../services/demo-admin-state.service';
 import { WorkshopManual } from '../workshop-manual/workshop-manual';
 import { DemoInvoiceService } from '../../services/demo-invoice.service';
 
@@ -34,7 +36,7 @@ const MODULES = [
 
 @Component({
   selector: 'app-workshop-shell',
-  imports: [RouterLink, WorkshopDashboard, WorkshopInvoice, WorkshopBilling, WorkshopPrimas, WorkshopPrices, WorkshopShifts, WorkshopAgreements, WorkshopVehicles, WorkshopRegulations, WorkshopManual],
+  imports: [RouterLink, WorkshopDashboard, WorkshopInvoice, WorkshopBilling, WorkshopPrimas, WorkshopPrices, WorkshopShifts, WorkshopAgreements, WorkshopVehicles, WorkshopRegulations, WorkshopManual, AdministracionComponent],
   templateUrl: './workshop-shell.html',
   styleUrls: ['./workshop-theme.css', './workshop-shell.css'],
 })
@@ -46,6 +48,7 @@ export class WorkshopShell {
   readonly agreementService = inject(DemoAgreementService);
   readonly vehicleService = inject(DemoVehicleService);
   readonly auth = inject(DemoAuthService);
+  readonly adminState=inject(DemoAdminState);
   private readonly route = inject(ActivatedRoute);
   private readonly params = toSignal(this.route.queryParamMap, { initialValue: this.route.snapshot.queryParamMap });
   readonly mobileMenuOpen = signal(false);

@@ -129,7 +129,7 @@
       </div>
 
       <p class="bonus-rule text-[0.82rem] text-[var(--text-secondary)]">
-        Cálculo de demostración: {{ data.porcentajeAplicado }} % de la facturación y {{ importeHoraExtra | currency:'USD':'symbol':'1.0-0' }}/h a partir de {{ horasBase }} horas semanales.
+        Estado simulado: {{ paid ? 'Pagada' : 'Pendiente' }} · Cálculo de demostración: {{ rates.securityHourlyRate != null ? rates.securityHourlyRate + ' $/h por rango de Seguridad' : data.porcentajeAplicado + ' % de la facturación' }} y {{ importeHoraExtra | currency:'USD':'symbol':'1.0-0' }}/h a partir de {{ horasBase }} horas semanales.
       </p>
       <div class="primas-four grid grid-cols-1 gap-[18px] xl:grid-cols-4">
         <article class="rounded-[18px] border border-[var(--border-color)] bg-[var(--bg-card)] p-[18px] shadow-[var(--shadow-card)]">

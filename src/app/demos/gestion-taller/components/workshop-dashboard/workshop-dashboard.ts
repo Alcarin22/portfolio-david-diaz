@@ -1,6 +1,8 @@
 import { Component, OnDestroy, computed, inject, input, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { DemoAdminState } from '../../services/demo-admin-state.service';
+import { performanceScore, performanceLevel, performanceConsistency } from '../../models/demo-admin';
 import { DemoProfile } from '../../models/demo-profile';
 import { summarizeBonusWeek } from '../../models/demo-bonus';
 import { DemoInvoice } from '../../models/demo-invoice';
@@ -17,6 +19,7 @@ export class WorkshopDashboard implements OnDestroy {
   readonly profile = input.required<DemoProfile>();
   readonly workshop = inject(DemoWorkshopService);
   readonly invoiceService = inject(DemoInvoiceService);
+  private readonly admin=inject(DemoAdminState);
   readonly now = signal(Date.now());
   readonly feedback = signal('');
   readonly copyFallback = signal('');
@@ -28,7 +31,7 @@ export class WorkshopDashboard implements OnDestroy {
 
   private readonly personal = computed(() => this.workshop.shifts().filter(s => s.profileId === this.profile().id));
   private readonly personalInvoices = computed(() => this.invoiceService.invoices().filter(i => i.profileId === this.profile().id));
-  private readonly bonusWeek = computed(() => summarizeBonusWeek(this.workshop.shifts(), this.invoiceService.invoices(), this.profile().id, this.now()));
+  private readonly bonusWeek = computed(() => summarizeBonusWeek(this.workshop.shifts(), this.invoiceService.invoices(), this.profile().id, this.now(),0,this.admin.economy));
   private readonly monthlyInvoices = computed(() => this.invoicesSince(startOfMonth(this.now())));
   private readonly current = computed(() => this.workshop.activeFor(this.profile().id));
   private readonly weekly = computed(() => this.personal().filter(s => s.startedAt >= startOfWeek(this.now())));
@@ -37,8 +40,8 @@ export class WorkshopDashboard implements OnDestroy {
 
   ngOnDestroy(): void { clearInterval(this.timer); }
   get nombreVisible() { return this.profile().username; }
-  get rangoVisible() { return this.profile().role; }
-  get puedeSeleccionarFichajeSeguridad() { return this.profile().id !== 'employee'; }
+  get rangoVisible() { return this.admin.role(this.profile().id)?.nombre??this.profile().role; }
+  get puedeSeleccionarFichajeSeguridad() { return !!this.admin.employee(this.profile().id)?.puedeTrabajarComoSeguridad||this.admin.role(this.profile().id)?.departamento==='SEGURIDAD'; }
   get fichado() { return !!this.current(); }
   get tipoServicioActivo() { return this.current()?.type ?? null; }
   get textoBotonFichaje() { return this.fichado ? 'Finalizar fichaje' : 'Iniciar fichaje'; }
@@ -77,33 +80,31 @@ export class WorkshopDashboard implements OnDestroy {
   get resumenMes() {
     const shifts = this.monthly();
     const mech = shifts.filter(s => s.type === 'MECANICA');
-    const minutosMecanica = this.minutes(mech);
+    const minutosMecanica=Math.floor(this.personal().filter(s=>s.type==='MECANICA').reduce((sum,s)=>sum+Math.max(0,Math.min(s.endedAt??this.now(),this.now())-Math.max(s.startedAt,startOfMonth(this.now()))),0)/60000);
     const horas = minutosMecanica / 60;
     const eligible = this.monthlyInvoices().filter(i => i.tipo !== 'Items' && i.shiftId !== null &&
       this.personal().some(s => s.id === i.shiftId && s.type === 'MECANICA' && s.startedAt <= i.createdAt &&
         (s.endedAt === null || i.createdAt <= s.endedAt)));
     const servicios = this.services(mech) + this.serviceCount(eligible);
     const facturacion = this.revenue(mech) + this.invoiceRevenue(eligible);
-    const objetivoServiciosHora = 2.5;
-    const objetivoFacturacionHora = 6000;
-    const objetivoHorasSemana = 20;
-    const minimoHoras = 5;
+    const config=this.admin.performance();
+    const objetivoServiciosHora = config.serviciosHora;
+    const objetivoFacturacionHora = config.facturacionHora;
+    const objetivoHorasSemana = config.horasSemana;
+    const minimoHoras = config.minimoHoras;
     const serviciosHora = horas ? servicios / horas : null;
     const facturacionHora = horas ? facturacion / horas : null;
-    const constancia = Math.min(100, this.minutes(this.weekly().filter(s => s.type === 'MECANICA')) / 60 / objetivoHorasSemana * 100);
-    const puntuacion = horas >= minimoHoras ? Math.round(
-      Math.min(1, (serviciosHora ?? 0) / objetivoServiciosHora) * 40 +
-      Math.min(1, (facturacionHora ?? 0) / objetivoFacturacionHora) * 35 + constancia * .25
-    ) : null;
+    const constancia=performanceConsistency(this.personal().filter(s=>s.type==='MECANICA'),startOfMonth(this.now()),this.now(),objetivoHorasSemana);
+    const puntuacion=performanceScore(config,horas,servicios,facturacion,constancia);
     return {
       horasTotales: this.formatearMinutosUltimoTurno(this.minutes(shifts)),
       jornadasCompletadas: this.days(shifts.filter(s => s.endedAt !== null)),
       serviciosRealizados: this.services(shifts) + this.serviceCount(this.monthlyInvoices()),
-      rendimiento: puntuacion === null ? 'Sin evaluar' : puntuacion >= 80 ? 'Alto' : puntuacion >= 50 ? 'Medio' : 'Bajo',
+      rendimiento: puntuacion===null?'Sin evaluar':performanceLevel(config,puntuacion),
       rendimientoDetalle: { puntuacion, minutosMecanica, servicios, facturacion, serviciosHora, facturacionHora, constancia,
         participacion: null as number | null, evolucionPuntos: null as number | null,
         objetivoServiciosHora, objetivoFacturacionHora, objetivoHorasSemana, minimoHoras,
-        pesoProductividad: 40, pesoFacturacion: 35, pesoConstancia: 25 },
+        pesoProductividad: config.pesoProductividad, pesoFacturacion: config.pesoFacturacion, pesoConstancia: config.pesoConstancia },
     };
   }
 

@@ -2,9 +2,10 @@ import { Component, OnDestroy, inject, input, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { DemoAdminState } from '../../services/demo-admin-state.service';
 import { DemoProfile } from '../../models/demo-profile';
 import {
-  APPRAISAL_PRICES, COSMETIC_OPTIONS, FULL_TUNING_PRICES, INVOICE_TYPES, ITEM_PRICES,
+  APPRAISAL_PRICES, COSMETIC_OPTIONS, FULL_TUNING_PRICES, INVOICE_TYPES,
   InvoicePayload, InvoiceType, MAX_QUANTITY, PERFORMANCE_OPTIONS, REPAIR_PRICES, isInvoiceType, isRepairKit, previewTotal,
 } from '../../models/demo-invoice';
 import { BatchResult, DemoInvoiceService } from '../../services/demo-invoice.service';
@@ -19,9 +20,10 @@ export class WorkshopInvoice implements OnDestroy {
   readonly profile = input.required<DemoProfile>();
   readonly invoiceService = inject(DemoInvoiceService);
 
-  readonly tipos = INVOICE_TYPES;
+  private readonly admin=inject(DemoAdminState);
+  get tipos(){return INVOICE_TYPES.filter(t=>t!=='Tasación'||this.admin.employee(this.profile().id)?.puedeTasar);}
   readonly reparaciones = REPAIR_PRICES;
-  readonly itemsDisponibles = ITEM_PRICES;
+  get itemsDisponibles(){return this.invoiceService.items();}
   readonly tasacionPrecios = APPRAISAL_PRICES;
   readonly fullTuningDisponibles = FULL_TUNING_PRICES;
   readonly tuneoRendimientoOpciones = PERFORMANCE_OPTIONS;
@@ -56,7 +58,7 @@ export class WorkshopInvoice implements OnDestroy {
     return this.elementosFacturacion.filter(l => l.tipo !== 'Items').length +
       Number(this.elementosFacturacion.some(l => l.tipo === 'Items'));
   }
-  get total() { return previewTotal(this.payload()); }
+  get total() { return previewTotal(this.payload(),this.itemsDisponibles); }
   get permiteLspd() { return isRepairKit(this.item); }
   get lastInvoiceIds() { return this.lastBatch()?.invoices.map(i => '#' + i.id).join(', ') ?? ''; }
 

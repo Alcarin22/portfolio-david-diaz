@@ -9,6 +9,7 @@ export const REPAIR_PRICES = [
   { id: 1, tipo: 'Basica (1-2)', precio: 600 }, { id: 2, tipo: 'Media (3-4)', precio: 700 },
   { id: 3, tipo: 'Avanzada (5-6)', precio: 800 },
 ] as const;
+export interface ItemPrice { readonly id:number; readonly nombre:string; readonly precio:number }
 export const ITEM_PRICES = [
   { id: 1, nombre: 'Kit Reparación', precio: 800 }, { id: 2, nombre: 'Sistema Antilag', precio: 30000 },
   { id: 3, nombre: 'Muñeco Arthur', precio: 800 }, { id: 4, nombre: 'Peluche Torque', precio: 500 },
@@ -53,6 +54,7 @@ export interface InvoicePayload {
   readonly gravedad?: string;
   readonly grua?: boolean;
   readonly item?: string;
+  readonly itemId?: number;
   readonly cantidad?: number;
   readonly matricula?: string;
   readonly modelo?: string;
@@ -87,10 +89,11 @@ export function isInvoiceType(value: unknown): value is InvoiceType {
   return INVOICE_TYPES.some(t => t === value);
 }
 export function isRepairKit(item: string | undefined): boolean {
-  return item === ITEM_PRICES[0].nombre;
+  const name=item?.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase()??'';
+  return name.includes('kit')&&name.includes('reparacion');
 }
 
-export function previewTotal(payload: InvoicePayload | null): number {
+export function previewTotal(payload: InvoicePayload | null, items:readonly ItemPrice[]=ITEM_PRICES): number {
   if (!payload) return 0;
   let base = 0;
   switch (payload.tipo) {
@@ -98,7 +101,7 @@ export function previewTotal(payload: InvoicePayload | null): number {
       base = (REPAIR_PRICES.find(r => r.tipo === payload.gravedad)?.precio ?? 0) + (payload.grua ? TOW_PRICE : 0);
       break;
     case 'Items': {
-      const item = ITEM_PRICES.find(i => i.nombre === payload.item);
+      const item = items.find(i=>payload.itemId!==undefined?i.id===payload.itemId:i.nombre===payload.item);
       const quantity = payload.cantidad ?? 0;
       if (!item || !Number.isSafeInteger(quantity) || quantity < 1 || quantity > MAX_QUANTITY) return 0;
       base = (payload.lspd && isRepairKit(item.nombre) ? LSPD_KIT_PRICE : item.precio) * quantity;
@@ -127,7 +130,7 @@ function clean(value: unknown, max: number): string {
 }
 
 /** Validate and normalize all data independently of the form. Never trust a client-supplied total. */
-export function quoteInvoice(raw: InvoicePayload): QuoteResult {
+export function quoteInvoice(raw: InvoicePayload, items:readonly ItemPrice[]=ITEM_PRICES): QuoteResult {
   const fail = (error: string): QuoteResult => ({ ok: false, error });
   if (!raw || typeof raw !== 'object' || !isInvoiceType(raw.tipo)) return fail('Selecciona un tipo de factura.');
   const convenio = raw.convenio === true;
@@ -142,13 +145,13 @@ export function quoteInvoice(raw: InvoicePayload): QuoteResult {
       break;
     }
     case 'Items': {
-      const item = ITEM_PRICES.find(i => i.nombre === raw.item);
+      const item = items.find(i=>raw.itemId!==undefined?i.id===raw.itemId:i.nombre===raw.item);
       if (!item) return fail('Debes seleccionar un item.');
       const cantidad = raw.cantidad;
       if (typeof cantidad !== 'number' || !Number.isSafeInteger(cantidad) || cantidad < 1 || cantidad > MAX_QUANTITY)
         return fail('La cantidad debe ser un número entero entre 1 y ' + MAX_QUANTITY + '.');
       const lspd = raw.lspd === true && isRepairKit(item.nombre);
-      payload = { tipo: raw.tipo, item: item.nombre, cantidad, lspd, convenio: false };
+      payload = { tipo: raw.tipo, item: item.nombre, itemId:item.id, cantidad, lspd, convenio: false };
       descripcion = item.nombre + ' x' + cantidad + (lspd ? ' · LSPD' : '');
       break;
     }
@@ -187,5 +190,5 @@ export function quoteInvoice(raw: InvoicePayload): QuoteResult {
       break;
     }
   }
-  return { ok: true, line: { tipo: payload.tipo, payload, descripcion, total: previewTotal(payload) } };
+  return { ok: true, line: { tipo: payload.tipo, payload, descripcion, total: previewTotal(payload,items) } };
 }

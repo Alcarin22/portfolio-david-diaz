@@ -1,0 +1,237 @@
+.admin-detail-row {
+  display: none;
+}
+
+.admin-detail-row.is-open {
+  display: table-row;
+}
+
+.admin-detail-cell {
+  padding: 0 !important;
+}
+
+.admin-detail-box {
+  margin: 12px;
+  padding: 18px;
+  border-radius: 16px;
+  background: var(--bg-hover);
+  border: 1px solid var(--border-soft);
+  display: grid;
+  gap: 14px;
+}
+
+.admin-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.admin-detail-item {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--bg-hover);
+  border: 1px solid var(--bg-hover);
+  display: grid;
+  gap: 6px;
+}
+
+.admin-detail-item span {
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.admin-detail-item strong {
+  color: var(--text-primary);
+  font-size: 0.95rem;
+  font-weight: 700;
+  word-break: break-word;
+}
+
+.admin-detail-item select {
+  width: 100%;
+  border: 1px solid var(--border-color);
+  background: var(--bg-hover);
+  color: var(--text-primary);
+  border-radius: 14px;
+  padding: 10px 12px;
+  outline: none;
+}
+
+.admin-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: var(--brand-primary-soft);
+  border: 1px solid rgba(0, 51, 102, 0.20);
+  color: var(--text-primary);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.admin-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.status-ok {
+  background: rgba(16,185,129,0.12);
+  border: 1px solid rgba(16,185,129,0.22);
+  color: var(--success);
+}
+
+.status-inactive,
+.status-pending {
+  background: rgba(239,68,68,0.12);
+  border: 1px solid rgba(239,68,68,0.22);
+  color: var(--danger);
+}
+
+.admin-money {
+  color: var(--brand-primary);
+  font-weight: 800;
+}
+
+.is-paid {
+  opacity: 0.82;
+}
+
+.table-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.empty-row {
+  padding: 28px;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.admin-placeholder-card {
+  display: grid;
+  gap: 14px;
+}
+
+.placeholder-text {
+  margin: 0;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.inactive-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-secondary);
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.inactive-toggle input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--brand-primary);
+}
+
+/* Vehículos */
+
+.vehiculo-form-card {
+  display: grid;
+  gap: 18px;
+}
+
+.vehiculo-form-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.form-group-wide {
+  grid-column: span 3;
+}
+
+.vehiculo-active-toggle {
+  align-self: end;
+  min-height: 44px;
+}
+
+.vehiculo-form-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.vehiculos-table {
+  min-width: 1180px;
+}
+
+.vehiculo-thumb {
+  width: 72px;
+  height: 48px;
+  border-radius: 12px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: var(--bg-hover);
+  border: 1px solid var(--border-soft);
+  font-size: 1.5rem;
+}
+
+.vehiculo-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.vehiculos-table tr.is-inactive {
+  opacity: 0.65;
+}
+
+.vehiculo-detail-row td {
+  padding: 0 !important;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.vehiculo-inline-editor {
+  margin: 0 12px 14px;
+  padding: 18px;
+  border-radius: 16px;
+  background: rgba(244, 180, 0, 0.045);
+  border: 1px solid var(--brand-primary-soft);
+}
+
+.vehiculo-inline-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.vehiculo-inline-header h3 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 1.05rem;
+}
+
+.vehiculo-inline-header p {
+  margin: 4px 0 0;
+  color: var(--text-secondary);
+  font-size: 0.86rem;
+}
+
+.vehiculo-inline-actions {
+  margin-top: 16px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+

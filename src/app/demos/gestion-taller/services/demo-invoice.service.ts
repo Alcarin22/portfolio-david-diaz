@@ -1,7 +1,8 @@
 import { DOCUMENT } from '@angular/common';
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { DemoInvoice, InvoiceLine, InvoicePayload, isInvoiceType, quoteInvoice } from '../models/demo-invoice';
+import { DemoInvoice, InvoiceLine, InvoicePayload, ItemPrice, ITEM_PRICES, isInvoiceType, quoteInvoice } from '../models/demo-invoice';
 import { DemoProfileId, DEMO_PROFILES, findDemoProfile } from '../models/demo-profile';
+import { DemoAdminState } from './demo-admin-state.service';
 import { DemoWorkshopService } from './demo-workshop.service';
 import { canDeleteInvoice, canManageAppraisals } from '../models/demo-billing';
 import { createSampleInvoices } from '../models/demo-invoice-samples';
@@ -43,13 +44,16 @@ function isStoredLine(value: unknown): value is InvoiceLine {
       payload['tuneoSeleccionados'].length > 0 && payload['tuneoSeleccionados'].every(piece => typeof piece === 'string');
   }
 }
-function readLines(value: unknown): readonly InvoiceLine[] {
+function readLines(value: unknown,items:readonly ItemPrice[]): readonly InvoiceLine[] {
   if (!Array.isArray(value)) return [];
   const result: InvoiceLine[] = [];
   for (const raw of value) {
     if (!isStoredLine(raw) || result.some(l => l.idTemporal === raw.idTemporal)) continue;
     // Unissued baskets are re-priced and normalized with the current catalog.
-    const quote = quoteInvoice(raw.payload);
+    const payload=raw.payload;
+    // Migrate older baskets by original stable item id after a rename.
+    const original=payload.tipo==='Items'&&payload.itemId===undefined&&!items.some(i=>i.nombre===payload.item)?ITEM_PRICES.find(i=>i.nombre===payload.item):undefined;
+    const quote = quoteInvoice(original?{...payload,itemId:original.id}:payload,items);
     if (quote.ok) result.push({ ...quote.line, idTemporal: raw.idTemporal });
   }
   return result;
@@ -70,6 +74,8 @@ function isStoredInvoice(value: unknown): value is DemoInvoice {
 export class DemoInvoiceService {
   private readonly document = inject(DOCUMENT);
   private readonly workshop = inject(DemoWorkshopService);
+  private readonly admin = inject(DemoAdminState);
+  readonly items=this.admin.items;
   private readonly store = signal<InvoiceStore>(emptyStore());
   private readonly storageState = signal(true);
   readonly persisted = this.storageState.asReadonly();
@@ -78,20 +84,21 @@ export class DemoInvoiceService {
   constructor() { this.restore(); }
 
   draft(profileId: DemoProfileId): readonly InvoiceLine[] {
-    return this.store().drafts[profileId] ?? [];
+    return readLines(this.store().drafts[profileId] ?? [],this.items());
   }
 
   add(profileId: DemoProfileId, payload: InvoicePayload): AddResult {
     if (!findDemoProfile(profileId)) return { ok: false, error: 'No hay un perfil de demostración activo.' };
-    const quote = quoteInvoice(payload);
+    if(payload.tipo==='Tasación'&&!this.admin.employee(profileId)?.puedeTasar)return {ok:false,error:'El empleado no tiene permiso para tasar.'};
+    const quote = quoteInvoice(payload,this.items());
     if (!quote.ok) return quote;
     const draft = this.draft(profileId);
     const line = quote.line;
     const existing = line.tipo === 'Items' && draft.find(l => l.tipo === 'Items' &&
-      l.payload.item === line.payload.item && l.payload.lspd === line.payload.lspd);
+      l.payload.itemId === line.payload.itemId && l.payload.lspd === line.payload.lspd);
     let next: readonly InvoiceLine[];
     if (existing) {
-      const merged = quoteInvoice({ ...line.payload, cantidad: (existing.payload.cantidad ?? 0) + (line.payload.cantidad ?? 0) });
+      const merged = quoteInvoice({ ...line.payload, cantidad: (existing.payload.cantidad ?? 0) + (line.payload.cantidad ?? 0) },this.items());
       if (!merged.ok) return merged;
       next = draft.map(l => l.idTemporal === existing.idTemporal ? { ...merged.line, idTemporal: existing.idTemporal } : l);
     } else {
@@ -115,7 +122,7 @@ export class DemoInvoiceService {
     if (!findDemoProfile(profileId)) return null;
     const state = this.store();
     const draft = this.draft(profileId);
-    if (!draft.length) return null;
+    if (!draft.length || (draft.some(l=>l.tipo==='Tasación')&&!this.admin.employee(profileId)?.puedeTasar)) return null;
     const createdAt = Date.now();
     const active = this.workshop.activeFor(profileId);
     const shiftId = active?.type === 'MECANICA' ? active.id : null;
@@ -182,7 +189,7 @@ export class DemoInvoiceService {
       const raw: unknown = JSON.parse(saved);
       if (!isRecord(raw)) throw new Error('Invalid invoice store');
       const drafts = emptyStore().drafts;
-      if (isRecord(raw['drafts'])) for (const p of DEMO_PROFILES) drafts[p.id] = readLines(raw['drafts'][p.id]);
+      if (isRecord(raw['drafts'])) for (const p of DEMO_PROFILES) drafts[p.id] = readLines(raw['drafts'][p.id],this.items());
       const invoices = Array.isArray(raw['invoices']) ? raw['invoices'].filter(isStoredInvoice)
         .filter((invoice,i,all) => all.findIndex(inv => inv.id === invoice.id) === i) : [];
       const nextId = Math.max(positiveId(raw['nextId']) ? raw['nextId'] : 1, 1 + invoices.reduce((max,i) => Math.max(max,i.id),0));

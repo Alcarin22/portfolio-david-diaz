@@ -1,7 +1,9 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, computed, inject, input, signal } from '@angular/core';
+import { DemoAdminState } from '../../services/demo-admin-state.service';
+import { dayKey } from '../../models/demo-admin';
 import { DemoProfile } from '../../models/demo-profile';
-import { calculateBonusData, DEMO_BASE_WEEK_MINUTES, DEMO_OVERTIME_PER_HOUR, maxBonusWeekOffset } from '../../models/demo-bonus';
+import { calculateBonusData, bonusWeek, maxBonusWeekOffset } from '../../models/demo-bonus';
 import { DemoInvoiceService } from '../../services/demo-invoice.service';
 import { DemoWorkshopService } from '../../services/demo-workshop.service';
 
@@ -14,6 +16,7 @@ import { DemoWorkshopService } from '../../services/demo-workshop.service';
 export class WorkshopPrimas implements OnDestroy {
   readonly profile = input.required<DemoProfile>();
   private readonly workshop = inject(DemoWorkshopService);
+  private readonly admin=inject(DemoAdminState);
   private readonly invoiceService = inject(DemoInvoiceService);
   private readonly now = signal(Date.now());
   private readonly offset = signal(0);
@@ -21,17 +24,19 @@ export class WorkshopPrimas implements OnDestroy {
   private readonly maxOffset = computed(() => maxBonusWeekOffset(this.workshop.shifts(), this.invoiceService.invoices(), this.now()));
   private readonly selectedOffset = computed(() => Math.min(this.offset(), this.maxOffset()));
   private readonly result = computed(() => calculateBonusData(
-    this.workshop.shifts(), this.invoiceService.invoices(), this.profile(), this.now(), this.selectedOffset(),
+    this.workshop.shifts(), this.invoiceService.invoices(), {...this.profile(),role:this.rangoVisible}, this.now(), this.selectedOffset(),this.admin.economy,
   ));
-  readonly horasBase = DEMO_BASE_WEEK_MINUTES / 60;
-  readonly importeHoraExtra = DEMO_OVERTIME_PER_HOUR;
+  get rates(){return this.admin.economy(this.profile().id,bonusWeek(this.now(),this.selectedOffset()).start);}
+  get horasBase(){return this.rates.baseMinutes/60;}
+  get importeHoraExtra(){return this.rates.overtime;}
+  get paid(){const e=this.admin.employee(this.profile().id);return !!e&&!!this.admin.paidAt(e.id,dayKey(bonusWeek(this.now(),this.selectedOffset()).start));}
 
   ngOnDestroy(): void { clearInterval(this.timer); }
   get data() { return this.result(); }
   get weekOffset() { return this.selectedOffset(); }
   get puedeRetroceder() { return this.weekOffset < this.maxOffset(); }
   get nombreVisible() { return this.profile().username; }
-  get rangoVisible() { return this.profile().role; }
+  get rangoVisible() { return this.admin.role(this.profile().id)?.nombre??this.profile().role; }
   semanaAnterior(): void { if (this.puedeRetroceder) this.offset.set(this.weekOffset + 1); }
   semanaMasReciente(): void { this.offset.set(Math.max(0, this.weekOffset - 1)); }
   get progresoRecordGlobal() { return this.percent(this.data.facturacionSemanal, this.data.recordGlobalFacturacion); }
